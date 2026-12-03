@@ -127,9 +127,9 @@ h1, h2, h3, p { margin: 0; }
 }
 .hero-side { grid-area: side; }
 .hero-main { grid-area: main; }
-.hero-name { font-size: 46px; line-height: 1.1; font-weight: 600; letter-spacing: -0.015em; margin: 12px 0 24px; }
 .hero-bio { font-size: 18px; line-height: 1.6; color: var(--ink-2); text-align: justify; text-wrap: pretty; }
-.hero-bio p + p { margin-top: 16px; }
+.hero-bio h1 { font: inherit; }  /* the greeting is a plain line of the bio, not a display heading */
+.hero-bio h1 + p, .hero-bio p + p { margin-top: 16px; }
 
 .avatar-frame { position: relative; aspect-ratio: 4 / 5; border-radius: 10px; overflow: hidden; background: var(--paper-3); }
 .avatar-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 82%; }
@@ -534,7 +534,6 @@ dialog.lb.wide .lb-media img { max-height: calc(100vh - 40px); max-height: calc(
   .avatar-frame { grid-area: photo; }
   .dock { grid-area: dock; justify-content: flex-start; gap: 6px; margin: 12px -11px 22px; }
   .hero-aff { align-self: center; flex-direction: column; flex-wrap: nowrap; gap: 14px; margin: 0; padding: 0; border-top: 0; }
-  .hero-name { margin-top: 0; font-size: 40px; }
   .pub { grid-template-columns: 180px minmax(0, 1fr); column-gap: 18px; }
 }
 
@@ -581,7 +580,6 @@ dialog.lb.wide .lb-media img { max-height: calc(100vh - 40px); max-height: calc(
 }
 
 @media (max-width: 560px) {
-  .hero-name { font-size: 34px; }
   .hero-bio, .lede { font-size: 17px; }
   .hero-bio { text-align: start; }  /* justified lines this short open wide gaps between words */
   .hero-grid { grid-template-columns: 124px minmax(0, 1fr); column-gap: 18px; }
