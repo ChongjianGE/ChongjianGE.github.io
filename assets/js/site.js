@@ -18,6 +18,10 @@
   const pubs = SITE.publications;
   const byId = Object.fromEntries(pubs.map((p) => [p.id, p]));
   const people = SITE.people || {};
+  // A post that brings its own script (<html data-own-script>, e.g. blog/chimera.html) runs its own
+  // lightbox, copy buttons and contents rail. On such a page this file only looks after the top bar,
+  // email links and the visit count.
+  const OWN = document.documentElement.hasAttribute('data-own-script');
 
   const CHEV = '<svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   const ICON_CLOSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -118,14 +122,56 @@
 
   function postHTML(p) {
     const href = `blog/${p.slug}.html`;
-    const chips = [`<a class="chip-link primary" ${linkAttrs(href)}>Read</a>`]
-      .concat((p.links || []).map(([label, to]) => `<a class="chip-link" ${linkAttrs(to)}>${esc(label)}</a>`));
+    // date, title, one line, then the links as plain words
+    const links = [`<a ${linkAttrs(href)}>Read</a>`]
+      .concat((p.links || []).map(([label, to]) => `<a ${linkAttrs(to)}>${esc(label)}</a>`));
     return `<article class="post-row">
       <time class="post-date" datetime="${esc(p.date)}">${fmtDay(p.date)}</time>
       <h2 class="post-title"><a ${linkAttrs(href)}>${esc(p.title)}</a></h2>
-      <p class="post-summary">${esc(p.summary)}</p>
-      <div class="links">${chips.join('')}</div>
+      <p class="post-summary">${esc(p.brief || p.summary)}</p>
+      <p class="post-links">${links.join('<span aria-hidden="true">·</span>')}</p>
     </article>`;
+  }
+
+  // Home page Blog section. A post is a picture to click, a date and a title, plus one sentence for the
+  // newest: no buttons. The picture is the post's own lead animation when it has one (cover: the canvas
+  // alone, looping), otherwise its thumb.
+  const postHref = (p) => `blog/${p.slug}.html`;
+  const postImgHTML = (p) => (p.thumb ? `<img src="${esc(url(p.thumb))}" alt="" loading="lazy" decoding="async">` : '');
+  function postVisualHTML(p, live) {
+    const cover = live && p.cover;
+    if (!cover && !p.thumb) return '';
+    return `<a class="post-visual${cover ? ' live' : ''}" ${linkAttrs(postHref(p))} aria-label="${esc(p.title)}">${cover
+      ? `<div data-lead="${esc(p.cover.lead)}" data-bare data-assets="${esc(url(p.cover.assets))}"></div>`
+      : postImgHTML(p)}</a>`;
+  }
+  const postDateHTML = (p) => `<time class="post-date" datetime="${esc(p.date)}">${fmtDay(p.date)}</time>`;
+  const postFeatureHTML = (p) => `<article class="post-feature">
+      ${postVisualHTML(p, true)}
+      <div class="post-words">
+        ${postDateHTML(p)}
+        <h3 class="post-headline"><a ${linkAttrs(postHref(p))}>${esc(p.short || p.title)}</a></h3>
+        ${p.brief ? `<p class="post-brief">${esc(p.brief)}</p>` : ''}
+      </div>
+    </article>`;
+  const postMiniHTML = (p) => `<article class="post-mini">
+      ${postVisualHTML(p, false)}
+      ${postDateHTML(p)}
+      <h3><a ${linkAttrs(postHref(p))}>${esc(p.title)}</a></h3>
+    </article>`;
+  const postLineHTML = (p) => `<li>${postDateHTML(p)}<a ${linkAttrs(postHref(p))}>${esc(p.title)}</a></li>`;
+
+  // A cover animation's scripts load one after another, and only on the page that shows it. If they
+  // fail, or do not draw, the post's thumb takes the animation's place.
+  function loadCover(p, host) {
+    const visual = $('.post-visual.live', host);
+    if (!visual) return;
+    const fallback = () => { visual.classList.remove('live'); visual.innerHTML = postImgHTML(p); };
+    p.cover.scripts.reduce((before, src) => before.then(() => new Promise((done, fail) => {
+      const s = document.createElement('script');
+      s.src = url(src); s.onload = done; s.onerror = fail;
+      document.head.appendChild(s);
+    })), Promise.resolve()).then(() => { if ($('canvas', visual)) visual.classList.add('ready'); else fallback(); }, fallback);
   }
 
   const yearsOf = (items, get) => [...new Set(items.map(get))].sort((a, b) => b - a);
@@ -169,14 +215,29 @@
 
     // Blog: published posts newest first; drafts stay hidden. The template is for whoever writes
     // the posts, not for readers, so it gets one small link under the list and no row of its own.
+    const shown = (SITE.posts || []).filter((p) => !p.draft);
+    const posts = shown.filter((p) => !p.template).sort((x, y) => y.date.localeCompare(x.date));
     const postsEl = $('[data-render="posts"]');
     if (postsEl) {
-      const shown = (SITE.posts || []).filter((p) => !p.draft);
-      const posts = shown.filter((p) => !p.template).sort((x, y) => y.date.localeCompare(x.date));
       const templates = shown.filter((p) => p.template);
       postsEl.innerHTML =
         (posts.length ? posts.map(postHTML).join('') : '<div class="empty"><b>No posts yet</b>Posts will appear here once they are published.</div>')
         + (templates.length ? `<div class="post-aside">${templates.map((p) => `<a ${linkAttrs(`blog/${p.slug}.html`)}>${esc(p.title)}</a>`).join('')}</div>` : '');
+    }
+
+    // Home page: the newest post large, the next two beside it, a few more as plain rows.
+    // With nothing published the whole section stays hidden.
+    const latestEl = $('[data-render="latest-posts"]');
+    if (latestEl) {
+      const [first, ...rest] = posts;
+      const side = rest.slice(0, 2), lines = rest.slice(2, 8);
+      latestEl.className = `posts-home${rest.length ? '' : ' solo'}`;
+      latestEl.innerHTML = !first ? '' : postFeatureHTML(first)
+        + (side.length ? `<div class="post-side">${side.map(postMiniHTML).join('')}</div>` : '')
+        + (lines.length ? `<ul class="post-rows">${lines.map(postLineHTML).join('')}</ul>` : '');
+      if (first && first.cover) loadCover(first, latestEl);
+      const section = latestEl.closest('section');
+      if (section) section.hidden = !posts.length;
     }
 
     // Free-text news may link out: open those in a new tab.
@@ -299,7 +360,7 @@
       return;
     }
 
-    const zoom = t.closest('img[data-zoom]');
+    const zoom = OWN ? null : t.closest('img[data-zoom]');
     if (zoom) { show(`<img src="${esc(zoom.currentSrc || zoom.src)}" alt="${esc(zoom.alt)}">`, '', true); return; }
 
     const yt = t.closest('a.yt[data-yt]');
@@ -312,7 +373,7 @@
       return;
     }
 
-    const copy = t.closest('[data-copy]');
+    const copy = OWN ? null : t.closest('[data-copy]');
     if (copy) {
       const src = document.getElementById(copy.dataset.copy);
       if (src && navigator.clipboard) {
@@ -439,7 +500,7 @@
     lazyVideos();
     countVisit();
     const links = $$('.toc a[href^="#"], .ar-toc a[href^="#"]');
-    if (links.length) spy(links);
+    if (links.length && !OWN) spy(links);
     if (location.hash) {
       const target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
       if (target) target.scrollIntoView();

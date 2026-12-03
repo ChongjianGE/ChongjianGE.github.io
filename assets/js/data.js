@@ -40,7 +40,7 @@ window.SITE = {
       image: "assets/img/pubs/chimera.png",
       thumb: "assets/img/pubs/thumb/chimera.jpg",
       fit: "contain",
-      links: [["Paper", "https://arxiv.org/abs/2607.28611"]],
+      links: [["Paper", "https://arxiv.org/abs/2607.28611"], ["Blog", "blog/chimera.html"]],
       abstract: "Chimera combines an efficient visual diffusion architecture with a compute-optimal scaling recipe for image and video generation. Its unified text-and-visual token stream uses Kimi Delta Attention for efficient sequence processing, Multi-head Latent Attention for global interaction, and modality-aware convolutions for local context, without positional embeddings. Sparse experts increase capacity while limiting active computation. HeteroP transfers hyperparameters across model widths and depths, making it possible to estimate how model size, training volume, and the image-video mixture should scale with compute. These estimates guide an 11B-parameter model with 2B active parameters. Relative to a matched Wan-2.1 baseline, the complete system reaches 7.3 times the pretraining compute efficiency. It also extends generation from five-second training clips to thirty-second videos without length-specific fine-tuning."
     },
     {
@@ -657,14 +657,30 @@ window.SITE = {
 
   /* Blog posts. Each post is a page at blog/<slug>.html, copied from blog/template.html.
        slug     file name without .html
-       title    same as the page's <h1>
+       title    the post's name in lists; normally the page's <h1>, or a shorter form of it
+       short    optional one-word name, used as the title when the post leads the home page's Blog section
        date     "YYYY-MM-DD", the day it was published
-       summary  the post's standfirst, word for word
+       summary  the post's standfirst, word for word (shown in lists only when there is no brief)
+       brief    optional one-line description, shown under the title on the Blog page and on the home page
+       thumb    optional picture, about 640 px wide, for the post's card in that section
+       cover    optional lead animation shown there instead of the thumb while the post is the newest:
+                { lead: name the post's script looks for, assets: its image folder, scripts: files to load, in order }
        links    optional companions shown after "Read": [["Paper", url], ["Code", url], ...]
        draft    true keeps the post out of the list until it is ready
        template true marks the template itself: not listed as a post, only linked by its title in
                 small grey type under the list */
   posts: [
+    {
+      slug: "chimera",
+      short: "Chimera",
+      title: "How to Scale Hybrid Vision Diffusion Transformers",
+      date: "2026-07-30",
+      brief: "Scaling a KDA-like architecture for diffusion with a scientific training recipe",
+      summary: "Chimera is a diffusion backbone for long visual sequences, designed together with the recipe used to scale it. It reaches the loss of a matched full-attention baseline with 7.3× less compute, and extrapolates from 5-second training clips to 30-second videos.",
+      thumb: "assets/img/blog/chimera/thumb.jpg",
+      cover: { lead: "chimera", assets: "assets/img/blog/chimera/", scripts: ["assets/js/blog/chimera/stage3d.js", "assets/js/blog/chimera/chimera-lead3d.js"] },
+      links: [["Paper", "https://arxiv.org/abs/2607.28611"]]
+    },
     { slug: "template", title: "Post template", summary: "The structure every post on this blog starts from, with one example of each building block.", template: true },
   ],
 
