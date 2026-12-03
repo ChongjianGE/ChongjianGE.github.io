@@ -18,7 +18,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="Chimera: hybrid visual diffusion transformers | Chongjian GE">
 <meta property="og:description" content="Chimera is a diffusion backbone for long visual sequences, designed together with the recipe used to scale it. It reaches the loss of a matched full-attention baseline with 7.3× less compute, and extrapolates from 5-second training clips to 30-second videos.">
-<meta property="og:image" content="https://chongjiange.github.io/assets/img/blog/chimera/plates/hr-4k-dancers.jpg">
+<meta property="og:image" content="https://chongjiange.github.io/assets/img/blog/chimera/plates/t2i-12.jpg">
 <link rel="icon" href="../assets/img/icon-64.png">
 <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -403,12 +403,11 @@
     <p data-l="en">Chimera was trained only on images up to 1024². Because nothing in the backbone encodes absolute position, the same weights generate at 2K and 4K without fine-tuning.</p>
     <p data-l="zh">Chimera 只在最大 1024² 的图像上训练过。由于骨干网络里没有任何东西编码绝对位置，同一套权重无需微调就能生成 2K 和 4K 图像。</p>
     <figure>
-      <img src="../assets/img/blog/chimera/plates/hr-4k-dancers.jpg" width="2400" height="1541" loading="lazy" alt="Ink illustration on white: a guitarist in silhouette on the left and a dancer in a flowing ochre-and-black dress on the right, with stars and waves around them." data-zoom data-caption="A musician and a dancer, 4032 × 2592, zero-shot" data-caption-zh="乐手与舞者，4032 × 2592，零样本">
       <div class="pl-row r2 hr-pair">
         <img src="../assets/img/blog/chimera/plates/hr-4k-notes.jpg" width="2400" height="1543" loading="lazy" alt="A long corridor whose walls and ceiling are covered in thousands of colourful sticky notes." data-zoom data-caption="Corridor of notes, 4032 × 2592, zero-shot" data-caption-zh="便利贴走廊，4032 × 2592，零样本">
         <img src="../assets/img/blog/chimera/plates/hr-2k-maple.jpg" width="1600" height="1029" loading="lazy" alt="A red maple tree over a forest stream with sunbeams through the trees." data-zoom data-caption="Maple and stream, 2688 × 1728, zero-shot" data-caption-zh="枫树与溪流，2688 × 1728，零样本">
       </div>
-      <figcaption><span data-l="en"><b>Figure 13.</b> Zero-shot high resolution: 4032 × 2592 (top and bottom left) and 2688 × 1728 (bottom right).</span><span data-l="zh"><b>图 13.</b> 零样本高分辨率生成：4032 × 2592（上、左下）与 2688 × 1728（右下）。</span></figcaption>
+      <figcaption><span data-l="en"><b>Figure 13.</b> Zero-shot high resolution: 4032 × 2592 (left) and 2688 × 1728 (right).</span><span data-l="zh"><b>图 13.</b> 零样本高分辨率生成：4032 × 2592（左）与 2688 × 1728（右）。</span></figcaption>
     </figure>
 
     <h3><span data-l="en">Video</span><span data-l="zh">视频</span></h3>

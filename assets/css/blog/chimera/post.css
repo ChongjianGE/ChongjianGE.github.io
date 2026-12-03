@@ -323,7 +323,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 .pl-row img { border-radius: 6px; background: var(--paper-3); transition: opacity .2s; }
 .pl-row img:hover { opacity: .92; }
 .plates + .plates-cap { margin-bottom: 8px; }
-.hr-pair { margin-top: 10px; }
+img + .hr-pair { margin-top: 10px; }
 .ar-main p.lead-cap { margin: 12px 0 0; }
 
 /* ---------- Reels player ---------- */

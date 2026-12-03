@@ -8,7 +8,8 @@
 
    Signatures
      • a dot-grid floor that fades into white;
-     • a translucent blue scan plane sweeps through every chapter change;
+     • between chapters nothing wipes: the camera glides, the old scene fades, and
+       the new chapter may carry one object over from the old one (a handoff);
      • the reader can drag to turn the scene, and it settles back;
      • every action in a chapter starts after the camera has arrived.
 
@@ -24,8 +25,8 @@
        caption: { en, zh },               // one sentence above the canvas
        duration: 9,                       // seconds
        camera:  { yaw, pitch, span, target: [x, y, z] }   // or (t, api) => camera
-       bounds:  { x0, x1, z0, z1, h },    // where the scan plane sweeps
-       build(api) -> [objects]            // called on entering the chapter
+       key:     'tokens',                 // a name the next chapter can recognise
+       build(api, from) -> [objects]      // called on entering the chapter
      }
    Any object property may be a function of t (seconds since the chapter
    began), e.g. alpha: api.A(1.2, 0.6) fades in from 1.2 s to 1.8 s.
@@ -47,8 +48,7 @@
 
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FONT = '"Hanken Grotesk", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif';
-  const TRANS = 1.5;                       // camera glide between chapters, s
-  const SCAN = 1.4;                        // scan-plane sweep, s
+  const TRANS = 1.5;                       // camera glide, and the handoff of objects, between chapters, s
   const K = 100;                           // local units per world unit on panels
 
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -101,6 +101,7 @@
       this.objs = [];
       this.prev = null;
       this.camFrom = null;
+      this.from = null;
       this.drag = { yaw: 0, pitch: 0, active: false, x: 0, y: 0, used: false };
       this.images = {};
       this.raf = 0;
@@ -214,6 +215,8 @@
           return self.images[src];
         },
         font(px, weight = 500) { return `${weight} ${px}px ${FONT}`; },
+        /* how far the camera has come on its way into this chapter, 0 → 1: handoffs move by it */
+        TRANS, arrive: t => ease.inOut(clamp(t / TRANS)),
         rgba, ACC
       };
       return api;
@@ -229,7 +232,7 @@
       this.canvas.style.height = h + 'px';
       this.canvas.width = Math.round(w * this.dpr); this.canvas.height = Math.round(h * this.dpr);
       this.W = w; this.H = h;
-      if (this.cur >= 0) this.objs = this.chapters[this.cur].build(this.api);
+      if (this.cur >= 0) this.objs = this.chapters[this.cur].build(this.api, this.from);
       this.draw();
     }
 
@@ -252,13 +255,20 @@
 
     go(i) {
       const instant = REDUCE;
+      // from: which chapter we are leaving and how far into it we were. The new chapter may use it to
+      // carry an object over (a handoff): it returns objects that start where the old ones stood, and
+      // lists in objs.takes the carry names of the old objects they replace, which then leave at once
+      // instead of fading with the rest.
       if (this.cur >= 0 && !instant) {
+        this.from = { key: this.chapters[this.cur].key, t: this.clock - this.chStart };
         this.camFrom = this.camera();
         this.prev = { objs: this.objs, start: this.chStart, fade: this.clock };
-      } else { this.camFrom = null; this.prev = null; }
+      } else { this.from = null; this.camFrom = null; this.prev = null; }
       this.cur = i;
       this.chStart = instant ? this.clock - this.chapters[i].duration + 0.001 : this.clock;
-      this.objs = this.chapters[i].build(this.api);
+      this.objs = this.chapters[i].build(this.api, this.from);
+      const takes = this.objs.takes;
+      if (this.prev && takes && takes.length) this.prev.objs = this.prev.objs.filter(o => !takes.includes(o.carry));
       this.setCaption(!instant);
       this.chBtns.forEach((b, j) => b.classList.toggle('on', j === i));
       this.kick();
@@ -354,7 +364,6 @@
       }
       items.sort((a, b) => b.d - a.d);
       for (const it of items) this.drawItem(it.P);
-      this.drawScan();
       for (const L of labels) this.drawLabel(L);
     }
 
@@ -565,23 +574,6 @@
         ctx.fillStyle = '#80868b'; ctx.fillText(sub, x, y + size * 1.25);
       }
       ctx.globalAlpha = 1;
-    }
-
-    drawScan() {
-      if (!this.camFrom && !this.prev) return;
-      const t = this.clock - this.chStart;
-      if (t > SCAN) return;
-      const b = this.chapters[this.cur].bounds || { x0: -9, x1: 9, z0: -4, z1: 3, h: 6 };
-      const e = ease.inOut(clamp(t / SCAN));
-      const xs = lerp(b.x0 - 1, b.x1 + 1, e);
-      const fade = Math.sin(Math.PI * clamp(t / SCAN));
-      const q = [[xs, b.h, b.z1], [xs, b.h, b.z0], [xs, 0, b.z0], [xs, 0, b.z1]].map(p => this.proj(p));
-      const { ctx } = this;
-      this.poly(q);
-      ctx.fillStyle = rgba(ACC, 0.07 * fade); ctx.fill();
-      ctx.strokeStyle = rgba(ACC, 0.55 * fade); ctx.lineWidth = 1; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(q[0][0], q[0][1]); ctx.lineTo(q[3][0], q[3][1]);
-      ctx.strokeStyle = rgba(ACC, 0.9 * fade); ctx.lineWidth = 1.6; ctx.stroke();
     }
   }
 
