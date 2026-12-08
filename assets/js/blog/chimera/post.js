@@ -10,9 +10,9 @@
   const NS = 'http://www.w3.org/2000/svg';
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const C = {
-    ink: '#202124', ink2: '#3c4043', ink3: '#5f6368', ink4: '#9aa0a6', ink5: '#dadce0',
-    rule: '#e8eaed', wash: '#f1f3f4', seen: '#d7dbe0',
-    acc: '#1a73e8', accMid: '#a8c7fa', accSoft: '#e8f0fe'
+    ink: '#171816', ink2: '#4A4C45', ink3: '#777870', ink4: '#A9AAA2', ink5: '#D5D3CC',
+    rule: '#E2E0DA', wash: '#EEEDE8', seen: '#D9D7CF',
+    acc: '#5E7A45', accMid: '#C2CFB1', accSoft: '#E9EEE0'
   };
   const IMG = '../assets/img/blog/chimera/';
 
@@ -51,7 +51,42 @@
     host.innerHTML = '';
     return el('svg', { width: w, height: h, viewBox: `0 0 ${w} ${h}`, 'aria-hidden': 'true' }, host);
   }
-  const bar = (s, x, y, w, h, fill) => el('rect', { x, y, width: Math.max(0, w), height: h, rx: Math.min(3, h / 2), fill }, s);
+  const bar = (s, x, y, w, h, fill) => el('rect', { x, y, width: Math.max(0, w), height: h, rx: Math.min(4, h / 2), fill }, s);
+
+  /* ---------- Readout: the fixed line above a plot (DESIGN.md §7) ----------
+     A chart wraps each of its marks in pt(). Pointing at a mark, or tapping it,
+     writes its numbers on that line and dims the other marks; leaving the plot
+     puts the hint back. Nothing ever covers the plot itself. */
+  const roOf = host => { const p = host.previousElementSibling; return p && p.classList.contains('card-ro') ? p : null; };
+  function roIdle(host, hint) {
+    const ro = roOf(host);
+    if (hint) host._hint = hint;
+    host.classList.remove('hov');
+    host.querySelectorAll('.pt.on').forEach(o => o.classList.remove('on'));
+    if (ro) { ro.classList.remove('live'); ro.textContent = host._hint || ''; }
+  }
+  function roShow(host, html) {
+    const ro = roOf(host);
+    if (ro) { ro.innerHTML = html; ro.classList.add('live'); }
+  }
+  function pt(host, s, html, box) {
+    const g = el('g', { class: 'pt' }, s);
+    if (box) el('rect', { x: box[0], y: box[1], width: Math.max(0, box[2]), height: box[3], fill: 'transparent' }, g);
+    const on = () => {
+      host.querySelectorAll('.pt.on').forEach(o => o.classList.remove('on'));
+      g.classList.add('on'); host.classList.add('hov');
+      roShow(host, html);
+    };
+    g.addEventListener('mouseenter', on);
+    g.addEventListener('click', on);
+    return g;
+  }
+  /* call once a chart is drawn: sets the hint and clears the readout when the pointer leaves */
+  function roArm(host, s, hint) {
+    roIdle(host, hint || T('Point at a mark to read its numbers', '把鼠标移到图形上，或点一下，查看数值'));
+    s.addEventListener('mouseleave', () => roIdle(host));
+  }
+  const sci = v => { const e = Math.floor(Math.log10(v)); return (v / 10 ** e).toFixed(1) + ' × 10<sup>' + e + '</sup>'; };
 
   /* ======================================================================
      CHARTS
@@ -67,25 +102,30 @@
       el('line', { x1: 0, x2: W, y1: y0, y2: y0, stroke: C.ink5, 'stroke-width': 2 }, s);
       for (let k = 3; k <= 5; k++) {
         const v = 10 ** k; if (v < 2.2e3) continue;
-        tx(s, x(v) + 4, y0 + 16, k === 4 ? '10K' : '100K', 't-mono-s');
+        tx(s, x(v) + 4, y0 + 16, k === 4 ? '10K' : '100K', 't-num');
         el('line', { x1: x(v), x2: x(v), y1: y0 - 3, y2: y0 + 3, stroke: C.ink4 }, s);
       }
+      const pairs = v => `<span>${sci(v * v)} ${T('token pairs in one full-attention layer', '个 token 对（每层全注意力）')}</span>`;
       const video = [[10.6e3, '5 s', '11K'], [61e3, '30 s', '61K'], [122e3, '60 s', '122K'], [255e3, '126 s', '255K']];
       video.forEach(([v, a, b], i) => {
         const X = x(v), last = i === video.length - 1;
-        el('line', { x1: X, x2: X, y1: y0, y2: y0 - 26, stroke: C.accMid }, s);
-        el('circle', { cx: X, cy: y0, r: 4.5, fill: C.acc }, s);
-        tx(s, X, y0 - 48, a, 't-sans-b t-acc', last ? 'end' : 'middle');
-        tx(s, X, y0 - 33, b, 't-mono-s', last ? 'end' : 'middle');
+        const g = pt(host, s, `<b>${T(a + ' of video', a.replace(' s', ' 秒') + '视频')}</b><span>${b} tokens</span>${pairs(v)}`, [X - (last ? 22 : 17), y0 - 62, last ? 40 : 34, 74]);
+        el('line', { x1: X, x2: X, y1: y0, y2: y0 - 26, stroke: C.accMid }, g);
+        el('circle', { cx: X, cy: y0, r: 4.5, fill: C.acc }, g);
+        // the last label ends a little right of its dot, so it clears its neighbour on a phone
+        tx(g, last ? X + 15 : X, y0 - 48, a, 't-sans-b t-acc', last ? 'end' : 'middle');
+        tx(g, last ? X + 15 : X, y0 - 33, b, 't-num', last ? 'end' : 'middle');
       });
       tx(s, 0, 12, T('Video, 448 × 288 at 16 fps', '视频，448 × 288，16 fps'), 't-mono');
       [[4096, T('1024² image', '1024² 图像'), '4K'], [65536, T('4096² image', '4096² 图像'), '65K']].forEach(([v, a, b], i) => {
         const X = x(v);
-        el('line', { x1: X, x2: X, y1: y0, y2: y0 + 28, stroke: C.ink5 }, s);
-        el('circle', { cx: X, cy: y0, r: 4.5, fill: C.ink2 }, s);
-        tx(s, X, y0 + 46, a, 't-sans-b', i === 0 ? 'start' : 'middle');
-        tx(s, X, y0 + 61, b, 't-mono-s', i === 0 ? 'start' : 'middle');
+        const g = pt(host, s, `<b>${a}</b><span>${b} tokens</span>${pairs(v)}`, [X - (i === 0 ? 10 : 44), y0 - 12, 88, 78]);
+        el('line', { x1: X, x2: X, y1: y0, y2: y0 + 28, stroke: C.ink5 }, g);
+        el('circle', { cx: X, cy: y0, r: 4.5, fill: C.ink2 }, g);
+        tx(g, X, y0 + 46, a, 't-sans-b', i === 0 ? 'start' : 'middle');
+        tx(g, X, y0 + 61, b, 't-num', i === 0 ? 'start' : 'middle');
       });
+      roArm(host, s, T('Point at a dot to see what full attention pays at that length', '把鼠标移到圆点上，看全注意力在这个长度要付出多少'));
     },
 
     /* Figure 5 left — best learning rate across scale */
@@ -97,30 +137,33 @@
       const yA = 54, yB = 128, yAx = 172;
       el('line', { x1: x(1e-3), x2: x(1e-3), y1: yA, y2: yAx, stroke: C.accMid, 'stroke-dasharray': '2 3' }, s);
 
-      tx(s, 0, yA - 30, 'HeteroP', 't-sans-b t-acc');
-      tx(s, 0, yA - 16, T('20M → 1.12B, 4 → 32 layers', '2000 万 → 11.2 亿参数，4 → 32 层'), 't-mono-s');
-      el('line', { x1: 0, x2: W, y1: yA, y2: yA, stroke: C.rule }, s);
-      el('circle', { cx: x(1e-3), cy: yA, r: 11, fill: C.accSoft }, s);
-      el('circle', { cx: x(1e-3), cy: yA, r: 5.5, fill: C.acc }, s);
+      const gA = pt(host, s, `<b>HeteroP</b><span>${T('best rate ≈ 10<sup>−3</sup> at every size', '各尺寸最优学习率均 ≈ 10<sup>−3</sup>')}</span>`, [0, yA - 44, W, 62]);
+      tx(gA, 0, yA - 30, 'HeteroP', 't-sans-b t-acc');
+      tx(gA, 0, yA - 16, T('20M → 1.12B, 4 → 32 layers', '2000 万 → 11.2 亿参数，4 → 32 层'), 't-mono-s');
+      el('line', { x1: 0, x2: W, y1: yA, y2: yA, stroke: C.rule }, gA);
+      el('circle', { cx: x(1e-3), cy: yA, r: 11, fill: C.accSoft }, gA);
+      el('circle', { cx: x(1e-3), cy: yA, r: 5.5, fill: C.acc }, gA);
       const atEvery = T('≈ 10⁻³ at every scale', '各尺度均 ≈ 10⁻³');
-      if (narrow) tx(s, x(1e-3) - 18, yA + 4, atEvery, 't-mono t-acc', 'end');
-      else tx(s, x(1e-3) + 18, yA + 4, atEvery, 't-mono t-acc');
+      if (narrow) tx(gA, x(1e-3) - 18, yA + 4, atEvery, 't-mono t-acc', 'end');
+      else tx(gA, x(1e-3) + 18, yA + 4, atEvery, 't-mono t-acc');
 
-      tx(s, 0, yB - 30, T('Standard parameterization', '标准参数化'), 't-sans-b');
-      tx(s, 0, yB - 16, T('same models, global learning rate', '同一批模型，全局学习率'), 't-mono-s');
-      el('line', { x1: 0, x2: W, y1: yB, y2: yB, stroke: C.rule }, s);
-      bar(s, x(1e-4), yB - 3, x(6e-4) - x(1e-4), 6, C.ink5);
-      el('circle', { cx: x(1e-4), cy: yB, r: 4.5, fill: C.ink2 }, s);
-      el('circle', { cx: x(6e-4), cy: yB, r: 4.5, fill: C.ink2 }, s);
-      tx(s, x(1e-4), yB + 19, T('smallest', '最小'), 't-mono-s', 'middle');
-      tx(s, x(6e-4), yB + 19, T('larger', '更大'), 't-mono-s', 'middle');
-      tx(s, (x(1e-4) + x(6e-4)) / 2, yB + 19, T('6× drift', '漂移 6 倍'), 't-mono t-ink', 'middle');
+      const gB = pt(host, s, `<b>${T('Standard', '标准参数化')}</b><span>${T('best rate 10<sup>−4</sup> → 6 · 10<sup>−4</sup>', '最优学习率 10<sup>−4</sup> → 6 · 10<sup>−4</sup>')}</span>`, [0, yB - 44, W, 70]);
+      tx(gB, 0, yB - 30, T('Standard parameterization', '标准参数化'), 't-sans-b');
+      tx(gB, 0, yB - 16, T('same models, global learning rate', '同一批模型，全局学习率'), 't-mono-s');
+      el('line', { x1: 0, x2: W, y1: yB, y2: yB, stroke: C.rule }, gB);
+      bar(gB, x(1e-4), yB - 3, x(6e-4) - x(1e-4), 6, C.ink5);
+      el('circle', { cx: x(1e-4), cy: yB, r: 4.5, fill: C.ink2 }, gB);
+      el('circle', { cx: x(6e-4), cy: yB, r: 4.5, fill: C.ink2 }, gB);
+      tx(gB, x(1e-4), yB + 19, T('smallest', '最小'), 't-mono-s', 'middle');
+      tx(gB, x(6e-4), yB + 19, T('larger', '更大'), 't-mono-s', 'middle');
+      tx(gB, (x(1e-4) + x(6e-4)) / 2, yB + 19, T('6× drift', '漂移 6 倍'), 't-mono t-ink', 'middle');
 
       el('line', { x1: 0, x2: W, y1: yAx, y2: yAx, stroke: C.ink4 }, s);
       [[1e-4, '10⁻⁴'], [3e-4, '3·10⁻⁴'], [1e-3, '10⁻³'], [3e-3, '3·10⁻³']].forEach(([v, l], i, a) => {
         el('line', { x1: x(v), x2: x(v), y1: yAx, y2: yAx + 4, stroke: C.ink4 }, s);
         tx(s, x(v), yAx + 18, l, 't-mono-s', i === a.length - 1 ? 'end' : 'middle');
       });
+      roArm(host, s, T('Point at a row', '把鼠标移到某一行上'));
     },
 
     /* Figure 5 right — exponent drift without HeteroP */
@@ -133,14 +176,14 @@
       const a = 0.505, b = 0.588;
       [[0, '1×'], [1, '10×'], [Math.log10(50), '50×']].forEach(([l, lab]) => {
         el('line', { x1: pl, x2: W - pr, y1: y(l), y2: y(l), stroke: C.rule }, s);
-        tx(s, pl - 8, y(l) + 4, lab, 't-mono-s', 'end');
+        tx(s, pl - 8, y(l) + 4, lab, 't-num', 'end');
       });
       const N = 40; let d = `M${x(0)},${y(0)}`;
       for (let i = 1; i <= N; i++) d += ` L${x(3 * i / N)},${y(b * 3 * i / N)}`;
       for (let i = N; i >= 0; i--) d += ` L${x(3 * i / N)},${y(a * 3 * i / N)}`;
       el('path', { d: d + 'Z', fill: C.accSoft }, s);
-      el('line', { x1: x(0), y1: y(0), x2: x(3), y2: y(b * 3), stroke: C.ink3, 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }, s);
-      el('line', { x1: x(0), y1: y(0), x2: x(3), y2: y(a * 3), stroke: C.acc, 'stroke-width': 2.25 }, s);
+      el('line', { x1: x(0), y1: y(0), x2: x(3), y2: y(b * 3), stroke: C.ink3, 'stroke-width': 1.75, 'stroke-dasharray': '4 3' }, s);
+      el('line', { x1: x(0), y1: y(0), x2: x(3), y2: y(a * 3), stroke: C.acc, 'stroke-width': 2 }, s);
       el('circle', { cx: x(3), cy: y(b * 3), r: 3.5, fill: C.ink3 }, s);
       el('circle', { cx: x(3), cy: y(a * 3), r: 3.5, fill: C.acc }, s);
       const lab = (xx, yy, name, e, cls, anchor) => {
@@ -155,6 +198,25 @@
         el('line', { x1: x(i), x2: x(i), y1: bot, y2: bot + 4, stroke: C.ink4 }, s);
         tx(s, x(i), bot + 18, l, 't-mono-s', i === 0 ? 'start' : 'middle');
       });
+      /* hairline: a thin vertical line with a dot on each law; the numbers go to the readout above */
+      const hair = el('g', { opacity: 0, 'pointer-events': 'none' }, s);
+      const hl = el('line', { y1: top - 4, y2: bot, stroke: C.ink4, 'stroke-width': 1 }, hair);
+      const dB = el('circle', { r: 4, fill: C.ink3, stroke: '#fff', 'stroke-width': 1.5 }, hair);
+      const dA = el('circle', { r: 4, fill: C.acc, stroke: '#fff', 'stroke-width': 1.5 }, hair);
+      const hit = el('rect', { x: pl, y: top - 8, width: W - pl - pr, height: bot - top + 16, fill: 'transparent', style: 'cursor: crosshair; touch-action: pan-y' }, s);
+      const mul = v => '×' + (v < 10 ? v.toFixed(1) : String(Math.round(v)));
+      const move = e => {
+        const dd = Math.max(0, Math.min(3, (e.clientX - s.getBoundingClientRect().left - pl) / (W - pl - pr) * 3));
+        hl.setAttribute('x1', x(dd)); hl.setAttribute('x2', x(dd));
+        dA.setAttribute('cx', x(dd)); dA.setAttribute('cy', y(a * dd));
+        dB.setAttribute('cx', x(dd)); dB.setAttribute('cy', y(b * dd));
+        hair.setAttribute('opacity', 1);
+        roShow(host, `<b>${T('compute', '算力')} ×${dd < 1 ? (10 ** dd).toFixed(1) : Math.round(10 ** dd)}</b><span><i class="sw-dot" style="background:${C.acc}"></i>HeteroP ${mul(10 ** (a * dd))}</span><span><i class="sw-dot" style="background:${C.ink3}"></i>${T('Standard', '标准')} ${mul(10 ** (b * dd))}</span>`);
+      };
+      hit.addEventListener('pointermove', move);
+      hit.addEventListener('pointerdown', move);
+      roArm(host, s, T('Move across the plot to read both laws', '在图上左右移动，读取两条定律'));
+      s.addEventListener('mouseleave', () => hair.setAttribute('opacity', 0));
     },
 
     /* Figure 7 — compute-optimal image:video ratio */
@@ -173,14 +235,16 @@
       bar(s, 116, 2, 10, 10, C.acc); tx(s, 132, 11, T('Video samples', '视频样本'), 't-mono');
       rows.forEach(([a, b, i, v, lab], k) => {
         const y = top + k * rh + (narrow ? 22 : 0);
-        if (narrow) { const t = tx(s, 0, y - 8, a, 't-sans-b'); const sp = el('tspan', { dx: 6, class: 't-mono-s', 'font-weight': 400 }, t); sp.textContent = b; }
-        else { tx(s, 0, y + 7, a, 't-sans-b'); tx(s, 0, y + 22, b, 't-mono-s'); }
-        const f = i / (i + v);
-        el('rect', { x: lw, y, width: bw * f, height: 16, rx: 3, fill: C.ink3 }, s);
-        el('rect', { x: lw + bw * f + 2, y, width: bw * (1 - f) - 2, height: 16, rx: 3, fill: C.acc }, s);
-        if (narrow) { const t = tx(s, lw + 8, y + 12, lab, 't-mono', 'start'); t.setAttribute('style', 'fill:#fff'); }
-        else tx(s, lw + bw + 14, y + 12, lab, 't-mono t-ink');
+        const f = i / (i + v), pc = Math.round(f * 100);
+        const s0 = s, g = pt(host, s0, `<b>${a}, ${b}</b><span>${T(`${pc}% image samples`, `图像样本 ${pc}%`)}</span><span>${T(`${100 - pc}% video samples`, `视频样本 ${100 - pc}%`)}</span>`, [0, y - (narrow ? 24 : 8), W, rh]);
+        if (narrow) { const t = tx(g, 0, y - 8, a, 't-sans-b'); const sp = el('tspan', { dx: 6, class: 't-mono-s', 'font-weight': 400 }, t); sp.textContent = b; }
+        else { tx(g, 0, y + 7, a, 't-sans-b'); tx(g, 0, y + 22, b, 't-mono-s'); }
+        el('rect', { x: lw, y, width: bw * f, height: 16, rx: 4, fill: C.ink3 }, g);
+        el('rect', { x: lw + bw * f + 2, y, width: bw * (1 - f) - 2, height: 16, rx: 4, fill: C.acc }, g);
+        if (narrow) { const t = tx(g, lw + 8, y + 12, lab, 't-mono', 'start'); t.setAttribute('style', 'fill:#fff'); }
+        else tx(g, lw + bw + 14, y + 12, lab, 't-mono t-ink');
       });
+      roArm(host, s, T('Point at a row', '把鼠标移到某一行上'));
     },
 
     /* Figure 8 — compute to reach loss 0.149 */
@@ -189,9 +253,9 @@
       const rows = [
         ['Wan 2.1', T('full attention', '全注意力'), 4.29, C.ink5],
         ['Z-Image', '', 3.75, C.ink5],
-        [T('Chimera, dense', 'Chimera，稠密'), T('architecture alone', '仅架构'), 2.55, '#a8c7fa', '1.7×'],
-        [T('+ sparse experts', '+ 稀疏专家'), '', 1.76, '#7cacf8'],
-        [T('+ hyper-connections', '+ 超连接'), '', 1.50, '#4c8df6'],
+        [T('Chimera, dense', 'Chimera，稠密'), T('architecture alone', '仅架构'), 2.55, '#C2CFB1', '1.7×'],
+        [T('+ sparse experts', '+ 稀疏专家'), '', 1.76, '#A3B58E'],
+        [T('+ hyper-connections', '+ 超连接'), '', 1.50, '#7F9966'],
         ['+ HeteroP', T('complete system', '完整系统'), 0.627, C.acc, '7.3×']
       ];
       const lw = narrow ? 0 : 190, rh = narrow ? 48 : 38, top = 4, bh = 12;
@@ -199,26 +263,29 @@
       const s = svgIn(host, W, H);
       const right = narrow ? 96 : 120;
       const x = v => lw + v / 4.5 * (W - lw - right);
+      const note = { '1.7×': T('1.7× faster than full attention', '收敛速度是全注意力的 1.7 倍'), '7.3×': T('7.3× less compute than full attention', '比全注意力少用 7.3 倍算力') };
       rows.forEach(([n, sub, v, col, mul], i) => {
         const yb = top + i * rh + (narrow ? 22 : 6) + (i >= 2 ? 6 : 0);
+        const s0 = s, g = pt(host, s0, `<b>${n}</b><span>${v.toFixed(2)} × 10<sup>20</sup> FLOPs</span>${mul ? `<span>${note[mul]}</span>` : sub ? `<span>${sub}</span>` : ''}`, [0, yb - (narrow ? 22 : 8), W, rh]);
         if (narrow) {
-          const t = tx(s, 0, yb - 7, n, 't-sans-b');
+          const t = tx(g, 0, yb - 7, n, 't-sans-b');
           if (sub) { const sp = el('tspan', { dx: 6, class: 't-mono-s', 'font-weight': 400 }, t); sp.textContent = sub; }
         } else {
-          tx(s, 0, yb + 10, n, i >= 2 ? 't-sans-b' : 't-sans');
-          if (sub) tx(s, 0, yb + 24, sub, 't-mono-s');
+          tx(g, 0, yb + 10, n, i >= 2 ? 't-sans-b' : 't-sans');
+          if (sub) tx(g, 0, yb + 24, sub, 't-mono-s');
         }
-        bar(s, x(0), yb, x(v) - x(0), bh, col);
-        tx(s, x(v) + 8, yb + 10, v.toFixed(2), 't-mono');
-        if (mul) tx(s, x(v) + 48, yb + 12, mul, 't-big');
+        bar(g, x(0), yb, x(v) - x(0), bh, col);
+        tx(g, x(v) + 8, yb + 10, v.toFixed(2), 't-val');
+        if (mul) tx(g, x(v) + 48, yb + 12, mul, 't-big');
       });
       const ya = top + rows.length * rh + (narrow ? 14 : 14);
       el('line', { x1: x(0), x2: x(4.5), y1: ya, y2: ya, stroke: C.ink4 }, s);
       [0, 1, 2, 3, 4].forEach(v => {
         el('line', { x1: x(v), x2: x(v), y1: ya, y2: ya + 4, stroke: C.ink4 }, s);
-        tx(s, x(v), ya + 18, String(v), 't-mono-s', 'middle');
+        tx(s, x(v), ya + 18, String(v), 't-num', 'middle');
       });
       tx(s, x(4.5), ya + 34, T('Training FLOPs (× 10²⁰)', '训练算力（× 10²⁰ FLOPs）'), 't-mono-s', 'end');
+      roArm(host, s, T('Point at a bar', '把鼠标移到某一条上'));
     },
 
     /* Figure 9 — memory and latency at length */
@@ -234,15 +301,16 @@
       ];
       rows.forEach(([n, sub, end, col, oom], i) => {
         const yb = top + i * rh + (narrow ? 16 : 0);
-        if (narrow) { const t = tx(s, 0, yb - 9, n, 't-sans-b'); const sp = el('tspan', { dx: 6, class: 't-mono-s', 'font-weight': 400 }, t); sp.textContent = sub; }
-        else { tx(s, 0, yb + 4, n, 't-sans-b'); tx(s, 0, yb + 18, sub, 't-mono-s'); }
-        bar(s, x(0), yb, x(end) - x(0), bh, col);
+        const s0 = s, g = pt(host, s0, `<b>${n}</b><span>${sub}</span><span>${oom ? T('out of memory at ≈152K tokens', '约 15.2 万 token 时显存溢出') : T('255K tokens completed, 2.14× faster', '完成 25.5 万 token，快 2.14 倍')}</span>`, [0, yb - 24, W, rh - 6]);
+        if (narrow) { const t = tx(g, 0, yb - 9, n, 't-sans-b'); const sp = el('tspan', { dx: 6, class: 't-mono-s', 'font-weight': 400 }, t); sp.textContent = sub; }
+        else { tx(g, 0, yb + 4, n, 't-sans-b'); tx(g, 0, yb + 18, sub, 't-mono-s'); }
+        bar(g, x(0), yb, x(end) - x(0), bh, col);
         if (oom) {
           const X = x(end) + 10, Y = yb + 6;
-          el('path', { d: `M${X - 4.5},${Y - 4.5} L${X + 4.5},${Y + 4.5} M${X + 4.5},${Y - 4.5} L${X - 4.5},${Y + 4.5}`, stroke: C.ink, 'stroke-width': 1.6, 'stroke-linecap': 'round' }, s);
-          tx(s, X + 12, yb + 10, narrow ? T('out of memory, ≈152K', '显存溢出，≈152K') : T('out of memory at ≈152K', '约 152K 时显存溢出'), 't-mono t-ink');
+          el('path', { d: `M${X - 4.5},${Y - 4.5} L${X + 4.5},${Y + 4.5} M${X + 4.5},${Y - 4.5} L${X - 4.5},${Y + 4.5}`, stroke: C.ink, 'stroke-width': 1.6, 'stroke-linecap': 'round' }, g);
+          tx(g, X + 12, yb + 10, narrow ? T('out of memory, ≈152K', '显存溢出，≈152K') : T('out of memory at ≈152K', '约 152K 时显存溢出'), 't-mono t-ink');
         } else {
-          tx(s, x(end), yb - 8, T('255K completed, 2.14× faster', '完成 255K，快 2.14 倍'), 't-mono t-acc', 'end');
+          tx(g, x(end), yb - 8, T('255K completed, 2.14× faster', '完成 255K，快 2.14 倍'), 't-mono t-acc', 'end');
         }
       });
       const ya = top + 2 * rh - 4;
@@ -251,9 +319,10 @@
                            : [[11, '5 s'], [61, '30 s'], [122, '60 s'], [182, '90 s'], [255, '126 s']];
       ticks.forEach(([v, dlab]) => {
         el('line', { x1: x(v), x2: x(v), y1: ya, y2: ya + 4, stroke: C.ink4 }, s);
-        tx(s, x(v), ya + 18, v + 'K', 't-mono t-ink', 'middle');
-        tx(s, x(v), ya + 32, dlab, 't-mono-s', 'middle');
+        tx(s, x(v), ya + 18, v + 'K', 't-val', 'middle');
+        tx(s, x(v), ya + 32, dlab, 't-num', 'middle');
       });
+      roArm(host, s, T('Point at a bar', '把鼠标移到某一条上'));
     },
 
     /* Figure 11 — degradation from 5 s to 30 s */
@@ -266,23 +335,27 @@
       const gap = 40, pw = two ? (W - gap) / 2 : W, rh = 30, ph = 26 + 3 * rh + 28;
       const H = two ? ph : ph * 2 + 20;
       const s = svgIn(host, W, H);
+      const abs = [T('FID 77.1 → 82.1', 'FID 77.1 → 82.1'), T('FVD 685.8 → 829.5', 'FVD 685.8 → 829.5')];
       groups.forEach(([title, rows], g) => {
         const ox = two ? g * (pw + gap) : 0, oy = two ? 0 : g * (ph + 20);
         const lw = 122, x = v => ox + lw + v / 60 * (pw - lw - 52);
+        const metric = g === 0 ? 'FID' : 'FVD';
         tx(s, ox, oy + 12, title, 't-sans-b');
         rows.forEach(([n, v, col], i) => {
           const y = oy + 28 + i * rh;
-          tx(s, ox, y + 10, n, i === 0 ? 't-sans-b t-acc' : 't-sans');
-          bar(s, x(0), y, x(v) - x(0), 12, col);
-          tx(s, x(v) + 7, y + 10, '+' + v.toFixed(1) + '%', i === 0 ? 't-mono t-acc' : 't-mono');
+          const m = pt(host, s, `<b>${n}</b><span>${T(`tail ${metric} +${v.toFixed(1)}% from 5 s to 30 s`, `末段 ${metric} 从 5 秒到 30 秒上升 ${v.toFixed(1)}%`)}</span>${i === 0 ? `<span>${abs[g]}</span>` : ''}`, [ox, y - 9, pw, rh]);
+          tx(m, ox, y + 10, n, i === 0 ? 't-sans-b t-acc' : 't-sans');
+          bar(m, x(0), y, x(v) - x(0), 12, col);
+          tx(m, x(v) + 7, y + 10, '+' + v.toFixed(1) + '%', i === 0 ? 't-val t-acc' : 't-val');
         });
         const ya = oy + 28 + 3 * rh;
         el('line', { x1: x(0), x2: x(60), y1: ya, y2: ya, stroke: C.ink4 }, s);
         [0, 20, 40, 60].forEach(v => {
           el('line', { x1: x(v), x2: x(v), y1: ya, y2: ya + 4, stroke: C.ink4 }, s);
-          tx(s, x(v), ya + 17, v + '%', 't-mono-s', 'middle');
+          tx(s, x(v), ya + 17, v + '%', 't-num', 'middle');
         });
       });
+      roArm(host, s, T('Point at a bar', '把鼠标移到某一条上'));
     }
   };
 
@@ -617,32 +690,7 @@
     } else { visible = true; start(); }
   })();
 
-  /* ======================================================================
-     Contents rail (filled from the h2 headings) and active section
-     ====================================================================== */
-  (() => {
-    const list = document.querySelector('.ar-toc ol');
-    if (!list) return;
-    const heads = [...document.querySelectorAll('.ar-main h2[id]')];
-    heads.forEach(h => {
-      const li = document.createElement('li'), a = document.createElement('a');
-      a.href = '#' + h.id;
-      a.innerHTML = `<span data-l="en">${h.dataset.toc || h.textContent}</span><span data-l="zh">${h.dataset.tocZh || h.dataset.toc || h.textContent}</span>`;
-      li.append(a); list.append(li);
-    });
-    const links = [...list.querySelectorAll('a')];
-    let ticking = false;
-    function update() {
-      ticking = false;
-      let cur = 0;
-      heads.forEach((h, n) => { if (h.getBoundingClientRect().top < 140) cur = n; });
-      const atEnd = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-      if (atEnd) cur = heads.length - 1;
-      links.forEach((l, n) => l.classList.toggle('active', n === cur));
-    }
-    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
-  })();
+  /* The contents rail is built by assets/js/site.js from the headings (data-toc, data-toc-level). */
 
   /* ---------- Reading time: ≈ 230 English words or 400 Chinese characters a minute, plus a little per figure ---------- */
   (() => {
@@ -698,8 +746,8 @@
     });
   })();
 
-  /* The top bar's menu, email links and the visit count are handled by assets/js/site.js,
-     which this page loads before this file. */
+  /* Email links, the local-only Experiments link and the contents rail are handled by
+     assets/js/site.js, which this page loads before this file. */
 
   /* ---------- Copy BibTeX ---------- */
   document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', async () => {

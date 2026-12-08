@@ -18,6 +18,10 @@
      Stage3D.mount(el, { aspect: 16/9, aspectNarrow: 4/3, staticChapter: 6, chapters: [...] })
      Stage3D.mount(el, { bare: true, ... })   // a cover: the canvas alone, looping, with no caption,
                                               // chapter bar or dragging (the home page's Blog card)
+     <div data-bare data-fill>                // a cover whose element is given a height by its frame
+                                              // (position: absolute; inset: 0): the canvas takes that
+                                              // height instead of width / aspect, so a row that
+                                              // stretches the frame past 16:9 is filled, not letterboxed
 
    A chapter
      {
@@ -47,7 +51,7 @@
   'use strict';
 
   const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const FONT = '"Hanken Grotesk", "Helvetica Neue", Arial, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", sans-serif';
+  const FONT = '"Figtree", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif';
   const TRANS = 1.5;                       // camera glide, and the handoff of objects, between chapters, s
   const K = 100;                           // local units per world unit on panels
 
@@ -71,11 +75,11 @@
   const mixRGB = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
   const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
 
-  const ACC = [26, 115, 232];
+  const ACC = [94, 122, 69];
   const STYLES = {
-    graphite: { top: [242, 243, 245], dark: [198, 203, 210], edge: [60, 64, 67], edgeA: 0.5 },
-    paper: { top: [255, 255, 255], dark: [232, 234, 237], edge: [60, 64, 67], edgeA: 0.35 },
-    accent: { top: [92, 154, 240], dark: [22, 92, 196], edge: [12, 70, 160], edgeA: 0.9 },
+    graphite: { top: [244, 243, 239], dark: [205, 203, 195], edge: [74, 76, 69], edgeA: 0.5 },
+    paper: { top: [255, 255, 255], dark: [233, 231, 225], edge: [74, 76, 69], edgeA: 0.35 },
+    accent: { top: [138, 165, 110], dark: [74, 100, 54], edge: [36, 64, 42], edgeA: 0.9 },
     glass: { glass: true, edge: ACC, edgeA: 0.9 }
   };
   const LIGHT = (() => { const l = [-0.45, 1, 0.55], n = Math.hypot(...l); return l.map(v => v / n); })();
@@ -90,6 +94,7 @@
       this.root = root;
       this.opts = opts;
       this.bare = !!opts.bare;
+      this.fill = this.bare && root.hasAttribute('data-fill');
       this.chapters = opts.chapters;
       this.cur = -1;
       this.playing = !REDUCE;
@@ -108,7 +113,9 @@
       this.buildDom();
       this.api = this.makeApi();
       this.resize();
-      new ResizeObserver(() => this.resize()).observe(this.canvas);
+      const ro = new ResizeObserver(() => this.resize());
+      ro.observe(this.canvas);
+      if (this.fill) ro.observe(root);   // the frame can grow taller without getting wider
       document.addEventListener('langchange', () => this.relabel());
       document.addEventListener('visibilitychange', () => { if (!document.hidden) this.last = 0; });
       if ('IntersectionObserver' in window) {
@@ -225,8 +232,10 @@
     /* ---------- size ---------- */
     resize() {
       const w = this.canvas.clientWidth || this.root.clientWidth || 720;
-      const aspect = w < 520 ? (this.opts.aspectNarrow || 4 / 3) : (this.opts.aspect || 16 / 9);
-      const h = Math.round(w / aspect);
+      /* a bare stage is a cover inside a frame of fixed shape, so it keeps the wide aspect at any width */
+      const aspect = (w < 520 && !this.opts.bare) ? (this.opts.aspectNarrow || 4 / 3) : (this.opts.aspect || 16 / 9);
+      const frameH = this.fill ? this.root.clientHeight : 0;
+      const h = frameH > 40 ? frameH : Math.round(w / aspect);
       if (w === this.W && h === this.H) return;
       this.dpr = Math.min(2, window.devicePixelRatio || 1);
       this.canvas.style.height = h + 'px';
@@ -405,7 +414,7 @@
       const { ctx } = this, c = this.cam;
       const n = 24, cx = Math.round(c.target[0]), cz = Math.round(c.target[2]);
       const step = c.span > 26 ? 2 : 1;
-      ctx.fillStyle = 'rgb(154,160,166)';
+      ctx.fillStyle = 'rgb(169,170,162)';
       const level = clamp((this.pitchNow - 0.04) / 0.2);      // seen edge-on, the floor would streak: fade it
       if (level <= 0) return;
       for (let i = -n; i <= n; i += step) for (let j = -n; j <= n; j += step) {
@@ -439,7 +448,7 @@
         const off = [h * 0.32, 0, h * 0.22];
         const f1 = [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]].map(p => this.proj(p));
         const f2 = [[x0, 0, z0], [x1, 0, z0], [x1, 0, z1], [x0, 0, z1]].map(p => this.proj(V.add(p, off)));
-        ctx.fillStyle = `rgba(32,33,36,${0.05 * a})`;
+        ctx.fillStyle = `rgba(23,24,22,${0.05 * a})`;
         this.poly(f1); ctx.fill(); this.poly(f2); ctx.fill();
       }
 
@@ -463,7 +472,7 @@
         } else {
           const shade = clamp(0.5 + 0.5 * V.dot(f.n, LIGHT));
           let col = mixRGB(S.dark, S.top, shade);
-          if (glow) col = mixRGB(col, [168, 199, 250], glow * 0.7);
+          if (glow) col = mixRGB(col, [194, 207, 177], glow * 0.7);
           ctx.fillStyle = rgba(col, a);
         }
         ctx.fill();
@@ -514,7 +523,7 @@
       ctx.lineJoin = 'round'; ctx.lineCap = 'round';
       if (P.glow) { path(); ctx.strokeStyle = rgba(ACC, 0.16 * P.a); ctx.lineWidth = (P.width || 1.5) * 4; ctx.setLineDash([]); ctx.stroke(); }
       path();
-      ctx.strokeStyle = P.color || 'rgba(60,64,67,0.8)';
+      ctx.strokeStyle = P.color || 'rgba(74,76,69,0.8)';
       ctx.globalAlpha = P.a;
       ctx.lineWidth = P.width || 1.2;
       ctx.setLineDash(P.dash || []);
@@ -530,9 +539,9 @@
       const top = P.pts.slice(0, n).map(p => [p[0], base + (p[1] - base) * g, p[2]]);
       const T = top.map(p => this.proj(p)), B = top.map(p => this.proj([p[0], base, p[2]])).reverse();
       ctx.globalAlpha = P.a;
-      this.poly(T.concat(B)); ctx.fillStyle = P.fill || 'rgba(60,64,67,0.06)'; ctx.fill();
+      this.poly(T.concat(B)); ctx.fillStyle = P.fill || 'rgba(74,76,69,0.06)'; ctx.fill();
       ctx.beginPath(); T.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])));
-      ctx.strokeStyle = P.stroke || 'rgba(60,64,67,0.8)'; ctx.lineWidth = P.width || 1.3; ctx.lineJoin = 'round'; ctx.stroke();
+      ctx.strokeStyle = P.stroke || 'rgba(74,76,69,0.8)'; ctx.lineWidth = P.width || 1.3; ctx.lineJoin = 'round'; ctx.stroke();
       ctx.globalAlpha = 1;
     }
 
@@ -555,23 +564,23 @@
       ctx.globalAlpha = P.a;
       if (P.leader) {
         ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(x + (P.align === 'right' ? 3 : P.align === 'center' ? 0 : -3), y - 4);
-        ctx.strokeStyle = P.leaderColor || 'rgba(95,99,104,0.6)'; ctx.lineWidth = 1; ctx.stroke();
-        ctx.beginPath(); ctx.arc(p[0], p[1], 2, 0, 6.2832); ctx.fillStyle = P.leaderColor || 'rgba(95,99,104,0.8)'; ctx.fill();
+        ctx.strokeStyle = P.leaderColor || 'rgba(119,120,112,0.6)'; ctx.lineWidth = 1; ctx.stroke();
+        ctx.beginPath(); ctx.arc(p[0], p[1], 2, 0, 6.2832); ctx.fillStyle = P.leaderColor || 'rgba(119,120,112,0.8)'; ctx.fill();
       }
       const size = (P.size || 12) * (this.W < 520 ? 0.88 : 1);
       ctx.font = `${P.weight || 500} ${size}px ${FONT}`;
       ctx.textAlign = P.align || 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.lineJoin = 'round';
-      ctx.strokeStyle = 'rgba(248,249,250,0.92)'; ctx.lineWidth = 4;
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)'; ctx.lineWidth = 4;
       ctx.strokeText(text, x, y);
-      ctx.fillStyle = P.color || '#5f6368';
+      ctx.fillStyle = P.color || '#777870';
       ctx.fillText(text, x, y);
       if (P.sub) {
         const sub = typeof P.sub === 'object' ? this.api.t(P.sub) : P.sub;
         ctx.font = `500 ${size * 0.88}px ${FONT}`;
         ctx.strokeText(sub, x, y + size * 1.25);
-        ctx.fillStyle = '#80868b'; ctx.fillText(sub, x, y + size * 1.25);
+        ctx.fillStyle = '#8C8D85'; ctx.fillText(sub, x, y + size * 1.25);
       }
       ctx.globalAlpha = 1;
     }

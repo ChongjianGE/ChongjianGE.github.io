@@ -13,24 +13,21 @@
 <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..700;1,400..600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..600,100;1,9..144,400..600,100&family=Geist+Mono:wght@400..600&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="../index.html"><img src="../assets/img/icon-64.png" alt="" width="28" height="28">Chongjian GE</a>
-    <nav class="nav" id="site-nav" aria-label="Primary">
-      <a href="../index.html">Home</a>
-      <a href="../news.html">News</a>
-      <a href="../publications.html" class="active">Publications</a>
-      <a href="../blog.html">Blog</a>
-      <a class="nav-cta" href="mailto:gechongjian.us@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>Contact</a>
-    </nav>
-    <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  </div>
+  <nav class="nav" aria-label="Primary">
+    <a class="nav-mark" href="../index.html" aria-label="Chongjian GE, home"><span class="mark" data-mark="sprout" aria-hidden="true"></span><span class="nav-name">Chongjian GE</span></a>
+    <a class="nav-home" href="../index.html">Home</a>
+    <a href="../blog.html">Blog</a>
+    <a class="active" href="../publications.html">Publications</a>
+    <a href="../news.html">News</a>
+    <a class="nav-mail" href="mailto:gechongjian.us@gmail.com">Contact</a>
+  </nav>
 </header>
 
 <main id="main">
@@ -47,34 +44,27 @@
     </div>
   </div>
 
-  <aside class="ar-toc" aria-label="Contents">
-    <h3>Contents</h3>
-    <ol>
-      <li><a href="#overview">Overview</a></li>
-      <li><a href="#abstract">Abstract</a></li>
-      <li><a href="#method">Method</a></li>
-      <li><a href="#citation">Citation</a></li>
-    </ol>
-  </aside>
+  <!-- Contents: built by assets/js/site.js from the headings (data-toc holds the short label). -->
+  <aside class="ar-toc" aria-label="Contents"></aside>
 
   <div class="ar-main prose">
-    <figure id="overview">
+    <figure id="overview" data-toc="Overview" data-toc-level="1">
       <div class="fig"><video autoplay muted loop playsinline controls poster="../assets/img/projects/snclr-teaser.jpg" width="2160" height="828"><source src="../assets/video/snclr-teaser.mp4" type="video/mp4"></video></div>
       <figcaption>We leverage the soft neighbors to sufficiently explore the correlation information among samples in contrastive learning.</figcaption>
     </figure>
 
-    <h2 id="abstract">Abstract</h2>
+    <h2 id="abstract" data-toc="Abstract">Abstract</h2>
     <p>Contrastive learning methods train visual encoders by comparing views (e.g., often created via a group of data augmentations on the same instance) from one instance to others. Typically, the views created from one instance are set as positive, while views from other instances are negative. This binary instance discrimination is studied extensively to improve feature representations in self-supervised learning.</p>
     <p>In this paper, we rethink the instance discrimination framework and find the binary instance labeling insufficient to measure correlations between different samples. For an intuitive example, given a random image instance, there may exist other images in a mini-batch whose content meanings are the same (i.e., belonging to the same category) or partially related (i.e., belonging to a similar category). How to treat the images that correlate similarly to the current image instance leaves an unexplored problem. We thus propose to support the current image by exploring other correlated instances (i.e., soft neighbors).</p>
     <p>We first carefully cultivate a candidate neighbor set, which will be further utilized to explore the highly-correlated instances. A cross-attention module is then introduced to predict the correlation score (denoted as positiveness) of other correlated instances with respect to the current one. The positiveness score quantitatively measures the positive support from each correlated instance, and is encoded into the objective for pretext training. To this end, our proposed method benefits in discriminating uncorrelated instances while absorbing correlated instances for SSL. We evaluate our soft neighbor contrastive learning method (SNCLR) on standard visual recognition benchmarks, including image classification, object detection, and instance segmentation. The state-of-the-art recognition performance shows that SNCLR is effective in improving feature representations from both ViT and CNN encoders.</p>
 
-    <h2 id="method">Method</h2>
+    <h2 id="method" data-toc="Method">Method</h2>
     <figure>
       <div class="fig"><img src="../assets/img/pubs/snclr.png" alt="Overview of the SNCLR framework" loading="lazy" decoding="async" data-zoom></div>
       <figcaption><b>Overview of SNCLR.</b> A candidate neighbor set is built for the current instance, and an attention module predicts the positiveness of each neighbor, which is encoded into the training objective.</figcaption>
     </figure>
 
-    <h2 id="citation">Citation</h2>
+    <h2 id="citation" data-toc="Citation">Citation</h2>
     <div class="bibtex">
       <button type="button" class="chip-link" data-copy="bibtex">Copy</button>
       <pre id="bibtex">@inproceedings{ge2023soft,
@@ -90,14 +80,12 @@
 
 <footer class="foot">
   <div class="foot-inner">
-    <div>
-      <div class="foot-brand">Chongjian GE</div>
-      <div class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></div>
-    </div>
-    <div class="foot-meta">© 2026</div>
+    <div class="foot-id"><span class="mark" data-mark="sprout" data-mark-still aria-hidden="true"></span><span class="foot-brand">Chongjian GE</span><span class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></span></div>
+    <div class="foot-meta"><span>© 2026</span></div>
   </div>
 </footer>
 
+<script src="../assets/js/mark.js"></script>
 <script src="../assets/js/site.js"></script>
 </body>
 </html>

@@ -661,7 +661,10 @@ window.SITE = {
        short    optional one-word name, used as the title when the post leads the home page's Blog section
        date     "YYYY-MM-DD", the day it was published
        summary  the post's standfirst, word for word (shown in lists only when there is no brief)
-       brief    optional one-line description, shown under the title on the Blog page and on the home page
+       brief    optional one-line description, shown in the post's card when it leads the Blog section
+       tldr     optional one line under the post's title in the list of posts (at most one line is shown,
+                so keep it under about 120 characters); the list falls back to brief without it
+       facts    optional key numbers for the lead card: [[value, short label], ...], from the post's "In short"
        thumb    optional picture, about 640 px wide, for the post's card in that section
        cover    optional lead animation shown there instead of the thumb while the post is the newest:
                 { lead: name the post's script looks for, assets: its image folder, scripts: files to load, in order }
@@ -676,10 +679,21 @@ window.SITE = {
       title: "How to Scale Hybrid Vision Diffusion Transformers",
       date: "2026-07-30",
       brief: "Scaling a KDA-like architecture for diffusion with a scientific training recipe",
+      // One line under the post's title in the list of posts (home page and blog page). At most one
+      // line is shown, so keep it under about 120 characters; without it the list falls back to `brief`.
+      tldr: "Matches a full-attention baseline's loss with 7.3× less compute, and extrapolates from 5-second clips to 30-second videos.",
       summary: "Chimera is a diffusion backbone for long visual sequences, designed together with the recipe used to scale it. It reaches the loss of a matched full-attention baseline with 7.3× less compute, and extrapolates from 5-second training clips to 30-second videos.",
       thumb: "assets/img/blog/chimera/thumb.jpg",
       cover: { lead: "chimera", assets: "assets/img/blog/chimera/", scripts: ["assets/js/blog/chimera/stage3d.js", "assets/js/blog/chimera/chimera-lead3d.js"] },
-      links: [["Paper", "https://arxiv.org/abs/2607.28611"]]
+      links: [["Paper", "https://arxiv.org/abs/2607.28611"]],
+      // Key numbers for the post's card on the home page and the blog list: [value, short label].
+      // Taken from the post's own "In short" block; keep the two in step.
+      facts: [
+        ["7.3×", "less compute than matched full attention"],
+        ["5 s → 30 s", "zero-shot video length"],
+        ["2.14×", "faster at 255K tokens"],
+        ["600", "H100-days for the final 11B model"]
+      ]
     },
     { slug: "template", title: "Post template", summary: "The structure every post on this blog starts from, with one example of each building block.", template: true },
   ],

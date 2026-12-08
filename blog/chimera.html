@@ -23,24 +23,22 @@
 <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..700;1,400..600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..600,100;1,9..144,400..600,100&family=Geist+Mono:wght@400..600&display=swap">
+<link rel="stylesheet" href="../assets/css/site.css">
 <link rel="stylesheet" href="../assets/css/blog/chimera/post.css">
 </head>
 <body data-title-en="Chimera: hybrid visual diffusion transformers | Chongjian GE" data-title-zh="Chimera：混合视觉扩散 Transformer | Chongjian GE">
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="../index.html"><img src="../assets/img/icon-64.png" alt="" width="28" height="28">Chongjian GE</a>
-    <nav class="nav" id="site-nav" aria-label="Primary">
-      <a href="../index.html">Home</a>
-      <a href="../news.html">News</a>
-      <a href="../publications.html">Publications</a>
-      <a href="../blog.html" class="active">Blog</a>
-      <a class="nav-cta" href="mailto:gechongjian.us@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>Contact</a>
-    </nav>
-    <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  </div>
+  <nav class="nav" aria-label="Primary">
+    <a class="nav-mark" href="../index.html" aria-label="Chongjian GE, home"><span class="mark" data-mark="sprout" aria-hidden="true"></span><span class="nav-name">Chongjian GE</span></a>
+    <a class="nav-home" href="../index.html">Home</a>
+    <a class="active" href="../blog.html">Blog</a>
+    <a href="../publications.html">Publications</a>
+    <a href="../news.html">News</a>
+    <a class="nav-mail" href="mailto:gechongjian.us@gmail.com">Contact</a>
+  </nav>
 </header>
 
 <main id="main">
@@ -54,23 +52,25 @@
         <button type="button" data-set-lang="zh" aria-pressed="false">中文</button>
       </div>
     </div>
+    <span class="mark" data-mark="chimera" aria-hidden="true"></span>
+    <h1><span data-l="en">Chimera: hybrid visual diffusion transformers, and how to scale them</span><span data-l="zh">Chimera：混合视觉扩散 Transformer，以及如何扩展它</span></h1>
+    <p class="ar-standfirst" data-l="en">Chimera is a diffusion backbone for long visual sequences, designed together with the recipe used to scale it. It reaches the loss of a matched full-attention baseline with 7.3× less compute, and extrapolates from 5-second training clips to 30-second videos.</p>
+    <p class="ar-standfirst" data-l="zh">Chimera 是一个面向长视觉序列的扩散骨干网络，和扩展它的方法一起设计而成。达到同样的训练损失，它比对齐的全注意力基线少用 7.3 倍算力；只用 5 秒的视频片段训练，就能外推生成 30 秒的视频。</p>
+    <div class="ar-meta">
+      <time class="v" datetime="2026-07-30"><span data-l="en">Jul 30, 2026</span><span data-l="zh">2026 年 7 月 30 日</span></time>
+      <span><span class="v" id="read-time">16 min</span><span data-l="en">read</span><span data-l="zh">读完</span></span>
+      <span><img src="../assets/img/icon-64.png" alt="" width="20" height="20"><span class="v">Chongjian GE</span></span>
+      <span><a class="meta-link" href="https://arxiv.org/abs/2607.28611" target="_blank" rel="noopener">arXiv 2607.28611<span aria-hidden="true"> ↗</span></a></span>
+    </div>
     <div class="ar-tags">
       <span class="tag"><span data-l="en">Paper</span><span data-l="zh">论文</span></span>
       <span class="tag"><span data-l="en">Diffusion</span><span data-l="zh">扩散模型</span></span>
       <span class="tag">Scaling Law</span>
     </div>
-    <h1><span data-l="en">Chimera: hybrid visual diffusion transformers, and how to scale them</span><span data-l="zh">Chimera：混合视觉扩散 Transformer，以及如何扩展它</span></h1>
-    <p class="ar-standfirst" data-l="en">Chimera is a diffusion backbone for long visual sequences, designed together with the recipe used to scale it. It reaches the loss of a matched full-attention baseline with 7.3× less compute, and extrapolates from 5-second training clips to 30-second videos.</p>
-    <p class="ar-standfirst" data-l="zh">Chimera 是一个面向长视觉序列的扩散骨干网络，和扩展它的方法一起设计而成。达到同样的训练损失，它比对齐的全注意力基线少用 7.3 倍算力；只用 5 秒的视频片段训练，就能外推生成 30 秒的视频。</p>
-    <div class="ar-meta">
-      <div><span class="k"><span data-l="en">Date</span><span data-l="zh">日期</span></span><time class="v" datetime="2026-07-30"><span data-l="en">Jul 30, 2026</span><span data-l="zh">2026 年 7 月 30 日</span></time></div>
-      <div><span class="k"><span data-l="en">Reading time</span><span data-l="zh">阅读时间</span></span><span class="v" id="read-time">16 min</span></div>
-      <div><span class="k"><span data-l="en">Blog Author</span><span data-l="zh">博客作者</span></span><img src="../assets/img/icon-64.png" alt="" width="24" height="24"><span class="v">Chongjian GE</span></div>
-      <div><a class="v meta-link" href="https://arxiv.org/abs/2607.28611" target="_blank" rel="noopener">arXiv 2607.28611<span aria-hidden="true">↗</span></a></div>
-    </div>
   </header>
 
-  <aside class="ar-toc" aria-label="Contents"><h3><span data-l="en">Contents</span><span data-l="zh">目录</span></h3><ol></ol></aside>
+  <!-- Contents: built by assets/js/site.js from the headings (data-toc, data-toc-zh, data-toc-level). -->
+  <aside class="ar-toc" aria-label="Contents"></aside>
 
   <div class="ar-main prose">
 
@@ -98,7 +98,12 @@
     <p data-l="zh">一张 4096 × 4096 的图像切成 patch 后，就已经有大约 65,000 个 token。几秒视频、一两张参考图、一次多轮编辑，都会让序列继续变长。大多数图像和视频模型背后的 Diffusion Transformer 会让每个 token 与其他所有 token 两两比较，因此计算量随 token 数的平方增长。</p>
 
     <figure>
-      <div class="chart" data-chart="tokens" role="img" aria-label="Log-scale ruler of sequence lengths: a 1024 squared image is about 4 thousand tokens, a 5-second video 11 thousand, a 30-second video 61 thousand, a 4096 squared image 65 thousand, a 60-second video 122 thousand, and a 126-second video 255 thousand."></div>
+      <div class="card">
+        <div class="card-title"><span data-l="en">Sequence length, in tokens</span><span data-l="zh">序列长度（token 数）</span></div>
+        <div class="card-sub"><span data-l="en">Log scale. Video above the line, square images below it.</span><span data-l="zh">对数刻度。线上方是视频，线下方是正方形图像。</span></div>
+        <div class="card-ro" aria-live="polite"></div>
+        <div class="chart" data-chart="tokens" role="img" aria-label="Log-scale ruler of sequence lengths: a 1024 squared image is about 4 thousand tokens, a 5-second video 11 thousand, a 30-second video 61 thousand, a 4096 squared image 65 thousand, a 60-second video 122 thousand, and a 126-second video 255 thousand."></div>
+      </div>
       <figcaption><span data-l="en"><b>Figure 2.</b> Sequence length in tokens, on a log scale. Above the line, video at 448 × 288 and 16 fps; below it, square images. One full-attention layer at 255K tokens weighs 6.5 × 10<sup>10</sup> token pairs.</span><span data-l="zh"><b>图 2.</b> 以对数刻度表示的序列长度（token 数）。线上方是 448 × 288、16 fps 的视频，线下方是正方形图像。在 25.5 万个 token 时，一层全注意力要处理 6.5 × 10<sup>10</sup> 个 token 对。</span></figcaption>
     </figure>
 
@@ -118,44 +123,52 @@
     <p data-l="en">Chimera puts text, image and video tokens into one sequence and runs one shared stack over it, with no cross-attention and no per-modality branches. Inside the stack, three mechanisms divide the work by distance: a short convolution for what is near, linear attention for what is far, and periodic full attention for direct global contact.</p>
     <p data-l="zh">Chimera 把文本、图像和视频 token 放进同一条序列，用同一套网络处理，没有交叉注意力，也没有按模态分开的分支。在网络内部，三种机制按距离分工：短卷积负责近处，线性注意力负责远处，周期性的全注意力负责直接的全局交互。</p>
 
-    <figure>
-      <div class="score" id="score" role="img" aria-label="The 32 blocks of the 2B model: a repeating pattern of three KDA blocks followed by one MLA block, eight times."></div>
-      <div class="score-readout" aria-live="polite"><b class="ro-k"></b><span class="ro-v"></span></div>
-      <figcaption><span data-l="en"><b>Figure 3.</b> The 32 blocks of the 2B-activated model, from input (left) to output (right). Outlined bars are KDA blocks, blue bars MLA blocks; the small squares mark the feed-forward layer, dense (filled) in the first and last block and sparse experts elsewhere.</span><span data-l="zh"><b>图 3.</b> 2B 激活参数模型的 32 个块，从输入（左）到输出（右）。描边的柱是 KDA 块，蓝色的柱是 MLA 块；下方的小方块表示前馈层，首尾两个块是稠密前馈（实心），其余为稀疏专家。</span></figcaption>
+    <figure id="operators" data-toc-level="2" data-toc="(a) Three operators" data-toc-zh="(a) 三个算子">
+      <div class="card">
+        <div class="card-title"><span data-l="en">The 32 blocks of the 2B model</span><span data-l="zh">2B 模型的 32 个块</span></div>
+        <div class="card-sub"><span data-l="en">Input on the left, output on the right: three KDA blocks, then one MLA block.</span><span data-l="zh">左侧为输入，右侧为输出：三个 KDA 块之后接一个 MLA 块。</span></div>
+        <div class="score-readout" aria-live="polite"><b class="ro-k"></b><span class="ro-v"></span></div>
+        <div class="score" id="score" role="img" aria-label="The 32 blocks of the 2B model: a repeating pattern of three KDA blocks followed by one MLA block, eight times."></div>
+      </div>
+      <figcaption><span data-l="en"><b>Figure 3.</b> The 32 blocks of the 2B-activated model, from input (left) to output (right). Outlined bars are KDA blocks, green bars MLA blocks; the small squares mark the feed-forward layer, dense (filled) in the first and last block and sparse experts elsewhere.</span><span data-l="zh"><b>图 3.</b> 2B 激活参数模型的 32 个块，从输入（左）到输出（右）。描边的柱是 KDA 块，绿色的柱是 MLA 块；下方的小方块表示前馈层，首尾两个块是稠密前馈（实心），其余为稀疏专家。</span></figcaption>
     </figure>
 
     <div class="ops">
       <div class="op" data-op="conv">
         <div class="op-tag"><i class="sw sw-conv"></i><span data-l="en">Near</span><span data-l="zh">近处</span></div>
-        <h4><span data-l="en">Modality-aware short convolution</span><span data-l="zh">模态感知短卷积</span></h4>
+        <h4 id="op-conv" data-toc="Short convolution" data-toc-zh="短卷积"><span data-l="en">Modality-aware short convolution</span><span data-l="zh">模态感知短卷积</span></h4>
         <p data-l="en">Before every KDA update, mixes each token with its neighbours in its own geometry: 1-D for text, 2-D for an image, 3-D and causal in time for video.</p>
         <p data-l="zh">在每次 KDA 更新之前，按各模态自身的几何结构混合每个 token 与它的邻居：文本是一维，图像是二维，视频是三维且在时间上因果。</p>
       </div>
       <div class="op" data-op="kda">
         <div class="op-tag"><i class="sw sw-kda"></i><span data-l="en">Far, cheaply · 24 blocks</span><span data-l="zh">远处，且便宜 · 24 个块</span></div>
-        <h4>Kimi Delta Attention (KDA)</h4>
+        <h4 id="op-kda" data-toc="KDA">Kimi Delta Attention (KDA)</h4>
         <p data-l="en">Linear attention with a fixed-size state and channel-wise forgetting. Cost grows linearly with length; it acts like a sliding window whose width adapts to content.</p>
         <p data-l="zh">带固定大小状态、按通道遗忘的线性注意力。计算量随长度线性增长，作用类似一个宽度随内容自适应的滑动窗口。</p>
       </div>
       <div class="op" data-op="mla">
         <div class="op-tag"><i class="sw sw-mla"></i><span data-l="en">Everywhere · 8 blocks</span><span data-l="zh">全局 · 8 个块</span></div>
-        <h4>Multi-head Latent Attention (MLA)</h4>
+        <h4 id="op-mla" data-toc="MLA">Multi-head Latent Attention (MLA)</h4>
         <p data-l="en">Every fourth block is full bidirectional attention over compressed keys and values, restoring the token-to-token contact a recurrent state cannot give.</p>
         <p data-l="zh">每四个块中有一个是对压缩键值做的全双向注意力，补上循环状态给不了的 token 间直接交互。</p>
       </div>
     </div>
 
-    <h3><span data-l="en">One scan, no positional embedding</span><span data-l="zh">一次扫描，没有位置编码</span></h3>
+    <h3 id="one-scan" data-toc="(b) One scan" data-toc-zh="(b) 一次扫描"><span data-l="en">One scan, no positional embedding</span><span data-l="zh">一次扫描，没有位置编码</span></h3>
     <p data-l="en">Linear attention reads a sequence in order, so a video has to be flattened. Chimera uses the simplest order there is: frame by frame, row by row. Earlier visual linear-attention models compensated for flattening with several scan directions. Chimera keeps one scan and lets the convolution restore what flattening breaks: tokens that sit next to each other on the grid but far apart in the sequence.</p>
     <p data-l="zh">线性注意力按顺序读取序列，所以视频必须先展平。Chimera 用最简单的顺序：逐帧、逐行。以往的视觉线性注意力模型会用多个扫描方向来弥补展平带来的问题；Chimera 只保留一次扫描，让卷积补回展平破坏掉的东西，也就是那些在网格上相邻、在序列里却相隔很远的 token。</p>
 
     <figure>
-      <div class="scan" id="scan" role="img" aria-label="Animation: three latent frames are scanned in raster order into one sequence. Around the current token, a 3 by 3 neighbourhood in the current and previous frame is highlighted; in the flattened sequence those neighbours are scattered."></div>
+      <div class="card">
+        <div class="card-title"><span data-l="en">One raster scan, and a local convolution</span><span data-l="zh">一次光栅扫描，加上局部卷积</span></div>
+        <div class="card-sub"><span data-l="en">Three latent frames become one sequence; arcs join the current token to its neighbours on the grid.</span><span data-l="zh">三个潜变量帧展平成一条序列；弧线把当前 token 与它在网格上的邻居连起来。</span></div>
+        <div class="scan" id="scan" role="img" aria-label="Animation: three latent frames are scanned in raster order into one sequence. Around the current token, a 3 by 3 neighbourhood in the current and previous frame is highlighted; in the flattened sequence those neighbours are scattered."></div>
       <div class="legend">
         <span><i class="lg lg-head"></i><span data-l="en">Current token</span><span data-l="zh">当前 token</span></span>
         <span><i class="lg lg-nb"></i><span data-l="en">Convolution neighbours</span><span data-l="zh">卷积邻域</span></span>
         <span><i class="lg lg-seen"></i><span data-l="en">Already in the KDA state</span><span data-l="zh">已写入 KDA 状态</span></span>
         <button type="button" class="chip-link small" id="scan-toggle" aria-pressed="false">Pause</button>
+      </div>
       </div>
       <figcaption><span data-l="en"><b>Figure 4.</b> Neighbours on the grid land up to a whole frame apart in the sequence (arcs). The convolution reaches them anyway, causally in time, before the KDA state is updated. Schematic with 3 frames of 4 × 6 tokens.</span><span data-l="zh"><b>图 4.</b> 网格上的邻居在序列里最多相隔一整帧（弧线所示）。卷积仍能在 KDA 状态更新之前、在时间上因果地取到它们。示意图：3 帧，每帧 4 × 6 个 token。</span></figcaption>
     </figure>
@@ -189,15 +202,21 @@
     <p data-l="zh">这些规则假设只有一个宽度，而 Chimera 有很多个：一个投影的输入可能是隐状态、MLA 的压缩潜变量、一个 KDA 头、一个专家、路由器或时间步嵌入，它们随模型变宽以不同的速率增长，有的根本不变。<strong>HeteroP</strong> 为每组参数单独计算缩放比例，依据的是真正喂给它的那个维度，再把这些比例转成逐模块的学习率、初始化和残差缩放规则。</p>
 
     <figure>
+      <div class="card">
+        <div class="card-title"><span data-l="en">Hyperparameter transfer, with and without HeteroP</span><span data-l="zh">有无 HeteroP 时的超参迁移</span></div>
+        <div class="card-sub"><span data-l="en">Left: the best base learning rate at each scale. Right: the law fitted to those runs.</span><span data-l="zh">左：各尺度下的最优基础学习率。右：用这些训练拟合出的定律。</span></div>
       <div class="two-up">
         <div>
           <div class="panel-title"><span data-l="en">Best learning rate, small to large</span><span data-l="zh">最优学习率：从小到大</span></div>
+          <div class="card-ro two" aria-live="polite"></div>
           <div class="chart" data-chart="lr" role="img" aria-label="With HeteroP the best base learning rate stays near 1e-3 from 20M to 1.12B parameters and from 4 to 32 layers. Under standard parameterization it spreads from 1e-4 for the smallest model to about 6e-4 for larger ones."></div>
         </div>
         <div>
           <div class="panel-title"><span data-l="en">What mis-tuning does to the law</span><span data-l="zh">调参失准对定律的影响</span></div>
+          <div class="card-ro two" aria-live="polite"></div>
           <div class="chart" data-chart="drift" role="img" aria-label="Compute-optimal model size versus compute, normalised at the edge of the fitted range. HeteroP grows as compute to the 0.505; standard parameterization as compute to the 0.588, ending about 1.8 times larger after three decades."></div>
         </div>
+      </div>
       </div>
       <figcaption><span data-l="en"><b>Figure 5.</b> Left: the learning rate tuned on the proxy holds across a 56× range of model size and an 8× range of depth; without HeteroP it drifts, and high-rate runs diverge. Right: fitted to mis-tuned runs, the law recommends models that are too large and trained too briefly. (Paper Figs. 7 and 20.)</span><span data-l="zh"><b>图 5.</b> 左：在代理模型上调好的学习率，在 56 倍的模型规模和 8 倍的深度范围内都保持最优；没有 HeteroP 时它会漂移，高学习率的训练还会发散。右：用调参失准的训练拟合出的定律，会推荐过大、训练过短的模型。（论文图 7、图 20）</span></figcaption>
     </figure>
@@ -219,7 +238,10 @@
     <p data-l="en">With a consistently tuned family, from 59M to 19.3B total parameters, we fit Chinchilla-style laws to the diffusion pretraining loss. The loss does not depend on the sampler, guidance scale or post-training, so it compares models fairly across sizes. Three independent estimators agree: the lower envelope of training curves, IsoFLOP profiles, and a direct fit of the loss surface.</p>
     <p data-l="zh">有了一个调参一致的模型族（总参数从 5900 万到 193 亿），我们对扩散预训练损失拟合了 Chinchilla 式的定律。这个损失不依赖采样器、引导系数或后训练，因此可以公平地比较不同尺寸的模型。三种独立的估计方法结论一致：训练曲线的下包络、IsoFLOP 剖面，以及对损失曲面的直接拟合。</p>
 
-    <figure class="alloc" id="alloc">
+    <figure>
+      <div class="card" id="alloc">
+        <div class="card-title"><span data-l="en">Where a larger budget should go</span><span data-l="zh">更大的预算该花在哪里</span></div>
+        <div class="card-sub"><span data-l="en">Growth of activated parameters N and training tokens D, from the fitted exponents; bars on a log scale.</span><span data-l="zh">由拟合指数算出的激活参数 N 与训练 token D 的增长；条形为对数刻度。</span></div>
       <div class="alloc-top">
         <div>
           <div class="panel-title"><span data-l="en">Multiply the compute budget by</span><span data-l="zh">把算力预算乘以</span></div>
@@ -252,6 +274,7 @@
           <div class="alloc-exp">N ∝ C<sup class="e-n">—</sup>, D ∝ C<sup class="e-d">—</sup></div>
         </div>
       </div>
+      </div>
       <figcaption><span data-l="en"><b>Figure 6.</b> How a larger budget should be split, from the fitted exponents; bars use a log scale. Drag the slider or switch the estimator. (Paper Figs. 8 and 9.)</span><span data-l="zh"><b>图 6.</b> 根据拟合的指数，更大的预算应该如何分配；条形使用对数刻度。可以拖动滑块或切换估计方法。（论文图 8、图 9）</span></figcaption>
     </figure>
 
@@ -277,12 +300,17 @@
       <p data-l="zh">拟合得到的不可约损失几乎相同：图像 E = 0.126，视频 E = 0.124，说明二者的下限由同一个去噪器和 VAE 决定。图像拟合用了 36 次训练、覆盖 29 个模型尺寸，复现观测损失的 R² = 0.993。视频指数的不确定性更大，80% bootstrap 区间为 [0.47, 0.80]，更适合看作分配的方向，而不是精确的数值。</p>
     </details>
 
-    <h3><span data-l="en">The data mix is a scaling variable too</span><span data-l="zh">数据配比也是一个扩展变量</span></h3>
+    <h3 id="data-mix" data-toc="Data mix" data-toc-zh="数据配比"><span data-l="en">The data mix is a scaling variable too</span><span data-l="zh">数据配比也是一个扩展变量</span></h3>
     <p data-l="en">Images and video share one model, so their ratio is a choice with a compute-optimal answer. For image quality the best mix is image-heavy, about 4 : 1 at 10<sup>18</sup> FLOPs, drifting to 3 : 1 by 10<sup>19</sup>. For video quality, more video helped all the way to the 1 : 1 edge of our search. Images teach appearance cheaply; video earns a larger share as the budget grows.</p>
     <p data-l="zh">图像和视频共用一个模型，所以二者的比例也是一个有算力最优解的选择。对图像质量而言，最优配比偏向图像：10<sup>18</sup> FLOPs 时约为 4 : 1，到 10<sup>19</sup> 时逐渐变为 3 : 1。对视频质量而言，视频越多越好，一直到我们搜索范围的边界 1 : 1。图像能便宜地教会模型外观，而随着预算增长，视频值得分到更大的份额。</p>
 
     <figure>
-      <div class="chart" data-chart="ratio" role="img" aria-label="Best image to video sample ratio. For image loss: 4 to 1 at 1e18 FLOPs, 3 to 1 at 1e19 FLOPs. For video loss: 1 to 1, the edge of the search range."></div>
+      <div class="card">
+        <div class="card-title"><span data-l="en">Compute-optimal image : video ratio</span><span data-l="zh">算力最优的图像 : 视频比例</span></div>
+        <div class="card-sub"><span data-l="en">Share of image and video samples in the best mix, by the loss being optimised.</span><span data-l="zh">最优配比中图像与视频样本的份额，按所优化的损失分列。</span></div>
+        <div class="card-ro" aria-live="polite"></div>
+        <div class="chart" data-chart="ratio" role="img" aria-label="Best image to video sample ratio. For image loss: 4 to 1 at 1e18 FLOPs, 3 to 1 at 1e19 FLOPs. For video loss: 1 to 1, the edge of the search range."></div>
+      </div>
       <figcaption><span data-l="en"><b>Figure 7.</b> Compute-optimal image : video sample ratio. Counted in tokens rather than samples, the same optima are far more video-heavy, since each clip costs many more tokens than an image. (Paper Fig. 11.)</span><span data-l="zh"><b>图 7.</b> 算力最优的图像 : 视频样本比例。如果按 token 而不是样本计数，同样的最优点会明显偏向视频，因为每段视频的 token 数远多于一张图像。（论文图 11）</span></figcaption>
     </figure>
 
@@ -292,8 +320,13 @@
     <p data-l="zh">我们按 Wan 2.1 和 Z-Image 的架构各搭了一个 2B 版本，和 Chimera 用同样的数据和目标训练，总预算同为 5 × 10<sup>20</sup> FLOPs，然后比较各自达到训练损失 0.149 需要多少算力。</p>
 
     <figure>
-      <div class="chart" data-chart="eff" role="img" aria-label="Training compute needed to reach loss 0.149, in units of 1e20 FLOPs: Wan 2.1, 4.29; Z-Image, 3.75; Chimera dense, 2.55; plus MoE, 1.76; plus identity hyper-connections, 1.50; plus HeteroP, 0.63."></div>
-      <figcaption><span data-l="en"><b>Figure 8.</b> Compute to reach a training loss of 0.149, all models at 2B activated parameters. Each blue bar adds one component to the one above it. (Paper Figs. 12 and 19.)</span><span data-l="zh"><b>图 8.</b> 达到训练损失 0.149 所需的算力，所有模型均为 2B 激活参数。每根蓝色条都在上一根的基础上增加一个组件。（论文图 12、图 19）</span></figcaption>
+      <div class="card">
+        <div class="card-title"><span data-l="en">Compute to reach a training loss of 0.149</span><span data-l="zh">达到训练损失 0.149 所需的算力</span></div>
+        <div class="card-sub"><span data-l="en">All models at 2B activated parameters; shorter is better.</span><span data-l="zh">所有模型均为 2B 激活参数；越短越好。</span></div>
+        <div class="card-ro" aria-live="polite"></div>
+        <div class="chart" data-chart="eff" role="img" aria-label="Training compute needed to reach loss 0.149, in units of 1e20 FLOPs: Wan 2.1, 4.29; Z-Image, 3.75; Chimera dense, 2.55; plus MoE, 1.76; plus identity hyper-connections, 1.50; plus HeteroP, 0.63."></div>
+      </div>
+      <figcaption><span data-l="en"><b>Figure 8.</b> Compute to reach a training loss of 0.149, all models at 2B activated parameters. Each green bar adds one component to the one above it. (Paper Figs. 12 and 19.)</span><span data-l="zh"><b>图 8.</b> 达到训练损失 0.149 所需的算力，所有模型均为 2B 激活参数。每根绿色条都在上一根的基础上增加一个组件。（论文图 12、图 19）</span></figcaption>
     </figure>
 
     <div class="callout key">
@@ -302,12 +335,17 @@
       <p data-l="zh">仅靠架构本身（稠密前馈层，不用迁移方法），收敛速度就是全注意力的 1.7 倍。稀疏专家、多残差流和 HeteroP 把这个优势叠加到 7.3 倍；其中 HeteroP 贡献最大，因为它让更大的学习率保持稳定。</p>
     </div>
 
-    <h3><span data-l="en">Memory and latency at length</span><span data-l="zh">长序列下的显存与延迟</span></h3>
+    <h3 id="memory" data-toc="Memory and latency" data-toc-zh="显存与延迟"><span data-l="en">Memory and latency at length</span><span data-l="zh">长序列下的显存与延迟</span></h3>
     <p data-l="en">KDA keeps a fixed-size state per head, while ordinary attention keeps a key–value cache that grows with every token. On a single 80 GB GPU, a matched backbone with standard attention in place of KDA runs out of memory at about 152K tokens. Chimera completes the 255K-token test, about two minutes of video in one forward pass, and is 2.14× faster there.</p>
     <p data-l="zh">KDA 每个头只保留固定大小的状态，而普通注意力的键值缓存会随每个 token 增长。在一张 80 GB 的 GPU 上，把 KDA 换成标准注意力的对照骨干网络在约 15.2 万 token 时显存溢出；Chimera 完成了 25.5 万 token 的测试（一次前向就处理约两分钟的视频），并且在这个长度下快 2.14 倍。</p>
 
     <figure>
-      <div class="chart" data-chart="mem" role="img" aria-label="Sequence length each backbone can process on one 80 GB GPU. Full attention with MLA runs out of memory at about 152 thousand tokens. KDA with MLA completes 255 thousand tokens and is 2.14 times faster there."></div>
+      <div class="card">
+        <div class="card-title"><span data-l="en">How long a sequence fits on one 80 GB GPU</span><span data-l="zh">一张 80 GB GPU 能处理多长的序列</span></div>
+        <div class="card-sub"><span data-l="en">One denoiser forward pass at batch size one.</span><span data-l="zh">一次去噪前向，batch size 为 1。</span></div>
+        <div class="card-ro" aria-live="polite"></div>
+        <div class="chart" data-chart="mem" role="img" aria-label="Sequence length each backbone can process on one 80 GB GPU. Full attention with MLA runs out of memory at about 152 thousand tokens. KDA with MLA completes 255 thousand tokens and is 2.14 times faster there."></div>
+      </div>
       <figcaption><span data-l="en"><b>Figure 9.</b> The same 3 : 1 backbone with standard attention (top) or KDA (bottom) in three of every four blocks; both keep the same eight MLA layers. (Paper Fig. 18.)</span><span data-l="zh"><b>图 9.</b> 同样是 3 : 1 的骨干网络，每四个块中的三个分别用标准注意力（上）或 KDA（下）；二者保留相同的八个 MLA 层。（论文图 18）</span></figcaption>
     </figure>
 
@@ -322,7 +360,10 @@
     <p data-l="en">Chimera was trained on 5-second clips. Asked for 30 seconds, with no length-specific fine-tuning and no positional interpolation, it keeps going. The convolution has fixed support and the recurrence applies the same update at every step, so nothing in the model knows how far it is from the start.</p>
     <p data-l="zh">Chimera 只用 5 秒的片段训练。让它生成 30 秒，不做任何针对长度的微调，也不做位置插值，它依然能继续生成。卷积的感受野是固定的，循环每一步都执行同样的更新，所以模型里没有任何东西知道自己离开头有多远。</p>
 
-    <figure class="ext" id="ext">
+    <figure>
+      <div class="card" id="ext">
+        <div class="card-title"><span data-l="en">From 5 seconds to 30, zero-shot</span><span data-l="zh">从 5 秒到 30 秒，零样本</span></div>
+        <div class="card-sub"><span data-l="en">The same prompt and seed for three models. Drag the timeline, or press play.</span><span data-l="zh">三个模型使用相同的 prompt 和随机种子。拖动时间轴，或点击播放。</span></div>
       <div class="ext-top">
         <div class="seg" role="tablist" aria-label="Prompt">
           <button type="button" role="tab" aria-selected="true" data-prompt="rice"><span data-l="en">Rice</span><span data-l="zh">米粒</span></button>
@@ -345,6 +386,7 @@
         </div>
         <div class="tl-time" id="ext-time">0:30</div>
       </div>
+      </div>
       <figcaption><span data-l="en"><b>Figure 10.</b> Same prompt, seed, resolution and frame rate for all three models, with a frame every 6 seconds. Wan 2.1 blurs and slows to a near standstill; HunyuanVideo 1.5 stays sharp but barely moves; Chimera stays sharp and keeps moving. (Paper Fig. 17.)</span><span data-l="zh"><b>图 10.</b> 三个模型使用相同的 prompt、随机种子、分辨率和帧率，每 6 秒取一帧。Wan 2.1 逐渐模糊、几乎静止；HunyuanVideo 1.5 保持清晰，但几乎不动；Chimera 保持清晰，而且一直在动。（论文图 17）</span></figcaption>
     </figure>
 
@@ -352,7 +394,12 @@
     <p data-l="zh">为了量化这一点，我们为每个模型、每个长度各生成 512 段视频，并且只评估每段的最后五秒，这样每个数据点衡量的都是越来越远离训练长度的生成质量。从 5 秒到 30 秒，Chimera 的 FID 只上升 6.5%，两个基线都退化了一半以上。</p>
 
     <figure>
-      <div class="chart" data-chart="degr" role="img" aria-label="Increase from 5 to 30 seconds, final five seconds only. FID: Chimera 6.5 percent, Wan 2.1 50.5 percent, HunyuanVideo 1.5 53.6 percent. FVD: Chimera 20.9 percent, Wan 2.1 33.9 percent, HunyuanVideo 1.5 33.7 percent."></div>
+      <div class="card">
+        <div class="card-title"><span data-l="en">Degradation from 5 seconds to 30</span><span data-l="zh">从 5 秒到 30 秒的退化</span></div>
+        <div class="card-sub"><span data-l="en">Rise in FID and FVD over the final five seconds; lower is better.</span><span data-l="zh">最后五秒的 FID 与 FVD 上升幅度；越低越好。</span></div>
+        <div class="card-ro" aria-live="polite"></div>
+        <div class="chart" data-chart="degr" role="img" aria-label="Increase from 5 to 30 seconds, final five seconds only. FID: Chimera 6.5 percent, Wan 2.1 50.5 percent, HunyuanVideo 1.5 53.6 percent. FVD: Chimera 20.9 percent, Wan 2.1 33.9 percent, HunyuanVideo 1.5 33.7 percent."></div>
+      </div>
       <figcaption><span data-l="en"><b>Figure 11.</b> Degradation from a 5-second to a 30-second generation, relative to each model’s own 5-second score; lower is better. (Paper Fig. 16.)</span><span data-l="zh"><b>图 11.</b> 从 5 秒到 30 秒生成的退化幅度，相对于各模型自身的 5 秒结果；越低越好。（论文图 16）</span></figcaption>
     </figure>
 
@@ -399,7 +446,7 @@
     <p class="plates-cap" data-l="en"><b>Figure 12.</b> Text-to-image samples. Select any image to enlarge it.</p>
     <p class="plates-cap" data-l="zh"><b>图 12.</b> 文生图样例。点击任意图片可放大。</p>
 
-    <h3><span data-l="en">Beyond the training resolution</span><span data-l="zh">超出训练分辨率</span></h3>
+    <h3 id="high-res" data-toc="(a) High resolution" data-toc-zh="(a) 高分辨率"><span data-l="en">Beyond the training resolution</span><span data-l="zh">超出训练分辨率</span></h3>
     <p data-l="en">Chimera was trained only on images up to 1024². Because nothing in the backbone encodes absolute position, the same weights generate at 2K and 4K without fine-tuning.</p>
     <p data-l="zh">Chimera 只在最大 1024² 的图像上训练过。由于骨干网络里没有任何东西编码绝对位置，同一套权重无需微调就能生成 2K 和 4K 图像。</p>
     <figure>
@@ -410,11 +457,15 @@
       <figcaption><span data-l="en"><b>Figure 13.</b> Zero-shot high resolution: 4032 × 2592 (left) and 2688 × 1728 (right).</span><span data-l="zh"><b>图 13.</b> 零样本高分辨率生成：4032 × 2592（左）与 2688 × 1728（右）。</span></figcaption>
     </figure>
 
-    <h3><span data-l="en">Video</span><span data-l="zh">视频</span></h3>
+    <h3 id="video" data-toc="(b) Video" data-toc-zh="(b) 视频"><span data-l="en">Video</span><span data-l="zh">视频</span></h3>
     <p data-l="en">Text-to-video at 448 × 288 with guidance scale 8. Each clip has 81 frames over 5 seconds; the paper shows five evenly spaced frames from each, played here in sequence.</p>
     <p data-l="zh">文生视频，分辨率 448 × 288，引导系数 8。每段 81 帧、5 秒；论文给出了每段中均匀间隔的五帧，这里按顺序播放。</p>
 
-    <figure class="reels" id="reels">
+    <figure>
+      <div class="card">
+        <div class="card-title"><span data-l="en">Text-to-video samples</span><span data-l="zh">文生视频样例</span></div>
+        <div class="card-sub"><span data-l="en">Five frames of each clip, played in order. Pick a clip, or select a frame to hold it.</span><span data-l="zh">每段五帧，按顺序播放。可以选择片段，或点击某一帧停住。</span></div>
+      <div class="reels" id="reels">
       <div class="rp-main">
         <div class="rp-frame"><img alt="" width="448" height="288"></div>
         <div class="rp-strip"></div>
@@ -429,10 +480,12 @@
         </ol>
         <button type="button" class="chip-link small" id="rp-play" aria-pressed="false">Pause</button>
       </div>
+      </div>
+      </div>
       <figcaption><span data-l="en"><b>Figure 14.</b> Text-to-video samples, five frames per clip shown in order; select a frame below the player to hold it. Words stay legible and in place as the camera and objects move.</span><span data-l="zh"><b>图 14.</b> 文生视频样例，每段按顺序播放五帧；点击播放器下方的某一帧可停在该帧。镜头和物体移动时，画面里的文字依然清晰、位置稳定。</span></figcaption>
     </figure>
 
-    <h3><span data-l="en">On the benchmarks</span><span data-l="zh">基准测试结果</span></h3>
+    <h3 id="benchmarks" data-toc="(c) Benchmarks" data-toc-zh="(c) 基准测试"><span data-l="en">On the benchmarks</span><span data-l="zh">基准测试结果</span></h3>
     <p data-l="en">On GenEval, Chimera scores 0.82 overall, level with FLUX.1-dev and Z-Image-Turbo; on DPG-Bench, 85.12, ahead of both. Only Seedream 3.0, trained at far larger scale, is higher on both.</p>
     <p data-l="zh">在 GenEval 上，Chimera 总分 0.82，与 FLUX.1-dev 和 Z-Image-Turbo 持平；在 DPG-Bench 上得分 85.12，超过二者。只有训练规模大得多的 Seedream 3.0 在两项上都更高。</p>
 
@@ -480,7 +533,7 @@
       <li><b>共享专家。</b>在这个设定下只用路由专家就足够了，所以 Chimera 不使用共享专家。</li>
     </ul>
 
-    <h3><span data-l="en">Next</span><span data-l="zh">下一步</span></h3>
+    <h3 id="next" data-toc="Next" data-toc-zh="下一步"><span data-l="en">Next</span><span data-l="zh">下一步</span></h3>
     <ul data-l="en">
       <li>Transfer from a cheap dense proxy to sparse targets, and let expert count, routing sparsity and the number of residual streams scale with the model instead of being fixed.</li>
       <li>Fold the diffusion-specific AdaLN modulation into the hyper-connections, conditioning their read and write weights on the timestep.</li>
@@ -494,7 +547,9 @@
 
     <!-- ============================================================ -->
     <h2 id="citation" data-toc="Citation" data-toc-zh="引用"><span data-l="en">Citation</span><span data-l="zh">引用</span></h2>
-    <div class="bibtex">
+    <details class="fold">
+      <summary>BibTeX</summary>
+      <div class="bibtex">
       <button type="button" class="chip-link" data-copy="bib">Copy</button>
 <pre id="bib">@article{ge2026chimera,
   title   = {Chimera: Designing and Chinchilla-Scaling Hybrid
@@ -506,7 +561,8 @@
   journal = {arXiv preprint arXiv:2607.28611},
   year    = {2026}
 }</pre>
-    </div>
+      </div>
+    </details>
     <p class="fine" data-l="en">Charts on this page are redrawn from the numbers reported in the paper; all images and video frames are Chimera samples from the paper.</p>
     <p class="fine" data-l="zh">本页图表均根据论文报告的数值重绘；所有图像与视频帧均为论文中的 Chimera 样例。</p>
 
@@ -521,11 +577,8 @@
 
 <footer class="foot">
   <div class="foot-inner">
-    <div>
-      <div class="foot-brand">Chongjian GE</div>
-      <div class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></div>
-    </div>
-    <div class="foot-meta">© 2026</div>
+    <div class="foot-id"><span class="mark" data-mark="sprout" data-mark-still aria-hidden="true"></span><span class="foot-brand">Chongjian GE</span><span class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></span></div>
+    <div class="foot-meta"><span>© 2026</span></div>
   </div>
 </footer>
 
@@ -537,7 +590,8 @@
   </div>
 </div>
 
-<!-- site.js: top bar menu, email links, visit count. The three after it belong to this post. -->
+<!-- mark.js draws the hand-drawn marks; site.js: contents rail, email links. The three after them belong to this post. -->
+<script src="../assets/js/mark.js"></script>
 <script src="../assets/js/site.js"></script>
 <script src="../assets/js/blog/chimera/stage3d.js"></script>
 <script src="../assets/js/blog/chimera/chimera-lead3d.js"></script>

@@ -13,24 +13,21 @@
 <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..700;1,400..600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..600,100;1,9..144,400..600,100&family=Geist+Mono:wght@400..600&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="../index.html"><img src="../assets/img/icon-64.png" alt="" width="28" height="28">Chongjian GE</a>
-    <nav class="nav" id="site-nav" aria-label="Primary">
-      <a href="../index.html">Home</a>
-      <a href="../news.html">News</a>
-      <a href="../publications.html" class="active">Publications</a>
-      <a href="../blog.html">Blog</a>
-      <a class="nav-cta" href="mailto:gechongjian.us@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>Contact</a>
-    </nav>
-    <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  </div>
+  <nav class="nav" aria-label="Primary">
+    <a class="nav-mark" href="../index.html" aria-label="Chongjian GE, home"><span class="mark" data-mark="sprout" aria-hidden="true"></span><span class="nav-name">Chongjian GE</span></a>
+    <a class="nav-home" href="../index.html">Home</a>
+    <a href="../blog.html">Blog</a>
+    <a class="active" href="../publications.html">Publications</a>
+    <a href="../news.html">News</a>
+    <a class="nav-mail" href="mailto:gechongjian.us@gmail.com">Contact</a>
+  </nav>
 </header>
 
 <main id="main">
@@ -48,24 +45,16 @@
     </div>
   </div>
 
-  <aside class="ar-toc" aria-label="Contents">
-    <h3>Contents</h3>
-    <ol>
-      <li><a href="#overview">Overview</a></li>
-      <li><a href="#abstract">Abstract</a></li>
-      <li><a href="#method">Method</a></li>
-      <li><a href="#experiments">Experiments</a></li>
-      <li><a href="#citation">Citation</a></li>
-    </ol>
-  </aside>
+  <!-- Contents: built by assets/js/site.js from the headings (data-toc holds the short label). -->
+  <aside class="ar-toc" aria-label="Contents"></aside>
 
   <div class="ar-main prose">
-    <figure id="overview">
+    <figure id="overview" data-toc="Overview" data-toc-level="1">
       <div class="fig"><img src="../assets/img/pubs/metabev.jpg" alt="MetaBEV 3D predictions on full modalities and under sensor missing or corruptions" loading="lazy" decoding="async" data-zoom></div>
       <figcaption>We propose MetaBEV to efficiently solve sensor failures (including large-scale sensor corruption and extreme sensor missing) and task conflicts in BEV perception.</figcaption>
     </figure>
 
-    <h2 id="abstract">Abstract</h2>
+    <h2 id="abstract" data-toc="Abstract">Abstract</h2>
     <p>Perception systems in modern autonomous driving vehicles typically take inputs from complementary multi-modal sensors, e.g., LiDAR and cameras. However, in real-world applications, sensor corruptions and failures lead to inferior performances, thus compromising autonomous safety.</p>
     <p>In this paper, we propose a robust framework, called MetaBEV, to address extreme real-world environments, involving overall six sensor corruptions and two extreme sensor-missing situations. In MetaBEV, signals from multiple sensors are first processed by modal-specific encoders. Subsequently, a set of dense BEV queries are initialized, termed meta-BEV. These queries are then processed iteratively by a BEV-Evolving decoder, which selectively aggregates deep features from either LiDAR, cameras, or both modalities. The updated BEV representations are further leveraged for multiple 3D prediction tasks. Additionally, we introduce a new M<sup>2</sup>oE structure to alleviate the performance drop on distinct tasks in multi-task joint learning.</p>
     <p>Finally, MetaBEV is evaluated on the nuScenes dataset with 3D object detection and BEV map segmentation tasks. Experiments show MetaBEV outperforms prior arts by a large margin on both full and corrupted modalities. For instance, when the LiDAR signal is missing, MetaBEV improves 35.5% detection NDS and 17.7% segmentation mIoU upon the vanilla BEVFusion model; and when the camera signal is absent, MetaBEV still achieves 69.2% NDS and 53.7% mIoU, which is even higher than previous works that perform on full-modalities. Moreover, MetaBEV performs fairly against previous methods in both canonical perception and multi-task learning settings, refreshing state-of-the-art nuScenes BEV map segmentation with 70.4% mIoU.</p>
@@ -108,13 +97,13 @@
     </div>
     -->
 
-    <h2 id="method">Method</h2>
+    <h2 id="method" data-toc="Method">Method</h2>
     <figure>
       <div class="fig"><img src="../assets/img/projects/metabev/pipeline.jpg" alt="Overview of the MetaBEV framework" loading="lazy" decoding="async" data-zoom></div>
       <figcaption><b>An overview of the MetaBEV framework.</b> The multi-modal inputs are separately processed by the camera encoder <i>ϕ<sub>c</sub></i>(·) and LiDAR encoder <i>ϕ<sub>l</sub></i>(·) to produce the BEV representations <i>B<sub>c</sub></i>, <i>B<sub>l</sub></i>. To generate the fused BEV features, a BEV-Evolving decoder takes multi-modal BEV representations and an external initialized meta-BEV feature (as a query feature) for correlation computation. Task-specific heads take the fused features for 3D detection.</figcaption>
     </figure>
 
-    <h2 id="experiments">Experiments</h2>
+    <h2 id="experiments" data-toc="Experiments">Experiments</h2>
     <figure>
       <div class="fig"><img src="../assets/img/projects/metabev/full_modality.png" alt="Comparisons with state-of-the-art methods on the nuScenes val set" loading="lazy" decoding="async" data-zoom></div>
       <figcaption><b>Table 1. Comparisons with SoTA methods on nuScenes val set.</b> We use -C and -T to denote equipping MetaBEV with the CenterPoint head and Transfusion head. MTL stands for testing multi-tasks with the same model. † and ‡ stand for separating or sharing the BEV feature encoder, respectively. MetaBEV outperforms the SoTA multi-modal fusion methods by +4.7% mIoU on nuScenes (val) BEV map segmentation and achieves comparable 3D object detection performance. MetaBEV also performs best in multi-task learning.</figcaption>
@@ -128,7 +117,7 @@
       <figcaption><b>Table 3. Experimental comparisons on sensor corruptions with various degrees.</b> Texts in blue denote the specific corruption degrees. MetaBEV consistently outperforms BEVFusion on various sensor corruptions in both zero-shot and in-domain tests.</figcaption>
     </figure>
 
-    <h2 id="citation">Citation</h2>
+    <h2 id="citation" data-toc="Citation">Citation</h2>
     <div class="bibtex">
       <button type="button" class="chip-link" data-copy="bibtex">Copy</button>
       <pre id="bibtex">@inproceedings{ge2023metabev,
@@ -144,14 +133,12 @@
 
 <footer class="foot">
   <div class="foot-inner">
-    <div>
-      <div class="foot-brand">Chongjian GE</div>
-      <div class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></div>
-    </div>
-    <div class="foot-meta">© 2026</div>
+    <div class="foot-id"><span class="mark" data-mark="sprout" data-mark-still aria-hidden="true"></span><span class="foot-brand">Chongjian GE</span><span class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></span></div>
+    <div class="foot-meta"><span>© 2026</span></div>
   </div>
 </footer>
 
+<script src="../assets/js/mark.js"></script>
 <script src="../assets/js/site.js"></script>
 </body>
 </html>

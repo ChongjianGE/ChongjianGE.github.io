@@ -16,24 +16,21 @@
 <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..700;1,400..600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..600,100;1,9..144,400..600,100&family=Geist+Mono:wght@400..600&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="../index.html"><img src="../assets/img/icon-64.png" alt="" width="28" height="28">Chongjian GE</a>
-    <nav class="nav" id="site-nav" aria-label="Primary">
-      <a href="../index.html">Home</a>
-      <a href="../news.html">News</a>
-      <a href="../publications.html">Publications</a>
-      <a href="../blog.html" class="active">Blog</a>
-      <a class="nav-cta" href="mailto:gechongjian.us@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>Contact</a>
-    </nav>
-    <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  </div>
+  <nav class="nav" aria-label="Primary">
+    <a class="nav-mark" href="../index.html" aria-label="Chongjian GE, home"><span class="mark" data-mark="sprout" aria-hidden="true"></span><span class="nav-name">Chongjian GE</span></a>
+    <a class="nav-home" href="../index.html">Home</a>
+    <a class="active" href="../blog.html">Blog</a>
+    <a href="../publications.html">Publications</a>
+    <a href="../news.html">News</a>
+    <a class="nav-mail" href="mailto:gechongjian.us@gmail.com">Contact</a>
+  </nav>
 </header>
 
 <main id="main">
@@ -51,11 +48,18 @@
   <header class="ar-head">
     <!-- POST: a short form of the title, 2 to 4 words -->
     <div class="ar-crumb"><a href="../blog.html">Blog</a><span aria-hidden="true">›</span><span>Post template</span></div>
-    <!-- POST: publication day in both forms; one topic tag (OPTIONAL) -->
-    <div class="ar-eyebrow"><time datetime="2026-11-25">Nov 25, 2026</time><span class="tag">[Topic]</span></div>
+    <!-- POST: the post's own hand-drawn mark: a glyph name from assets/js/mark.js. Keep "blog" until the post has one. -->
+    <span class="mark" data-mark="blog" aria-hidden="true"></span>
     <h1>[Title: name the subject in under 70 characters]</h1>
     <p class="ar-standfirst">[Standfirst: the whole point of the post in one or two sentences, result included. The blog list and the page description repeat it word for word.]</p>
-    <div class="ar-byline"><img src="../assets/img/icon-64.png" alt="" width="32" height="32"><span>By Chongjian GE</span></div>
+    <!-- POST: publication day in both forms. The reading time fills itself in. -->
+    <div class="ar-meta">
+      <time class="v" datetime="2026-11-25">Nov 25, 2026</time>
+      <span><span class="v" data-read-time>1 min</span>read</span>
+      <span><img src="../assets/img/icon-64.png" alt="" width="20" height="20"><span class="v">Chongjian GE</span></span>
+    </div>
+    <!-- OPTIONAL: one topic tag -->
+    <div class="ar-tags"><span class="tag">[Topic]</span></div>
     <!-- OPTIONAL: companions of the post (paper, code, data). Delete the links that do not exist. -->
     <div class="ar-actions">
       <a class="pill-btn" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>[Paper]</a>
@@ -63,7 +67,10 @@
     </div>
   </header>
 
-  <!-- The contents rail fills itself from the h2 headings below. Nothing to edit. -->
+  <!-- The contents rail fills itself from the headings below: h2 is the first level, h3 the second, and an h4
+       (or any block with data-toc-level="3") the third, which opens only while its parent is current.
+       A heading's data-toc gives it a shorter label there; start it with "(a)" or "Q1 ·" to get a tag, and add
+       data-st="done", "run" or "plan" for a status dot (see the Questions section). Nothing else to edit. -->
   <aside class="ar-toc" aria-label="Contents" data-toc="auto"></aside>
 
   <div class="ar-main prose">
@@ -145,14 +152,14 @@
     <h2>Questions</h2>
     <p>[A post that reports experiments is organized by the questions asked, in the order they came up. Each question carries a status and, once answered, its answer in words. An essay or a note has no such section.]</p>
 
-    <h3 class="q"><span class="q-tag answered">Answered</span>[First question, as a reader would ask it]</h3>
+    <h3 class="q" data-toc="Q1 · [First question]" data-st="done"><span class="q-tag answered">Answered</span>[First question, as a reader would ask it]</h3>
     <p class="q-answer">[The answer in one or two sentences, without numbers. Example: “Yes: the small model catches up once both see the same data.”]</p>
     <p>[One or two sentences that the next figure needs, then the figure.]</p>
 
-    <h3 class="q"><span class="q-tag testing">Testing</span>[A question the first answer raised]</h3>
+    <h3 class="q" data-toc="Q2 · [Second question]" data-st="run"><span class="q-tag testing">Testing</span>[A question the first answer raised]</h3>
     <p>[What is being run, and what result would settle it.]</p>
 
-    <h3 class="q"><span class="q-tag dropped">Dropped</span>[A question no longer pursued]</h3>
+    <h3 class="q" data-toc="Q3 · [Dropped question]"><span class="q-tag dropped">Dropped</span>[A question no longer pursued]</h3>
     <p>[Why it was dropped, in one sentence.]</p>
 
     <h2>Takeaways</h2>
@@ -174,16 +181,19 @@
 
     <!-- OPTIONAL: POST: replace SLUG, the title and the year -->
     <h2>Citation</h2>
-    <div class="bibtex">
-      <button type="button" class="chip-link" data-copy="bibtex">Copy</button>
-      <pre id="bibtex">@misc{ge2026SLUG,
+    <details class="fold">
+      <summary>BibTeX</summary>
+      <div class="bibtex">
+        <button type="button" class="chip-link" data-copy="bibtex">Copy</button>
+        <pre id="bibtex">@misc{ge2026SLUG,
   title        = {[Title]},
   author       = {Ge, Chongjian},
   year         = {2026},
   howpublished = {Blog post},
   url          = {https://chongjiange.github.io/blog/SLUG.html}
 }</pre>
-    </div>
+      </div>
+    </details>
 
     <div class="ar-foot">
       <a href="../blog.html">← All posts</a>
@@ -196,14 +206,12 @@
 
 <footer class="foot">
   <div class="foot-inner">
-    <div>
-      <div class="foot-brand">Chongjian GE</div>
-      <div class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></div>
-    </div>
-    <div class="foot-meta">© 2026</div>
+    <div class="foot-id"><span class="mark" data-mark="sprout" data-mark-still aria-hidden="true"></span><span class="foot-brand">Chongjian GE</span><span class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></span></div>
+    <div class="foot-meta"><span>© 2026</span></div>
   </div>
 </footer>
 
+<script src="../assets/js/mark.js"></script>
 <script src="../assets/js/site.js"></script>
 </body>
 </html>

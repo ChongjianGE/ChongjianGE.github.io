@@ -13,24 +13,21 @@
 <link rel="apple-touch-icon" href="../assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..700;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:ital,wght@0,400..700;1,400..600&family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..600,100;1,9..144,400..600,100&family=Geist+Mono:wght@400..600&display=swap">
 <link rel="stylesheet" href="../assets/css/site.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="topbar">
-  <div class="topbar-inner">
-    <a class="brand" href="../index.html"><img src="../assets/img/icon-64.png" alt="" width="28" height="28">Chongjian GE</a>
-    <nav class="nav" id="site-nav" aria-label="Primary">
-      <a href="../index.html">Home</a>
-      <a href="../news.html">News</a>
-      <a href="../publications.html" class="active">Publications</a>
-      <a href="../blog.html">Blog</a>
-      <a class="nav-cta" href="mailto:gechongjian.us@gmail.com"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7.5 8.5 6 8.5-6"/></svg>Contact</a>
-    </nav>
-    <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="site-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  </div>
+  <nav class="nav" aria-label="Primary">
+    <a class="nav-mark" href="../index.html" aria-label="Chongjian GE, home"><span class="mark" data-mark="sprout" aria-hidden="true"></span><span class="nav-name">Chongjian GE</span></a>
+    <a class="nav-home" href="../index.html">Home</a>
+    <a href="../blog.html">Blog</a>
+    <a class="active" href="../publications.html">Publications</a>
+    <a href="../news.html">News</a>
+    <a class="nav-mail" href="mailto:gechongjian.us@gmail.com">Contact</a>
+  </nav>
 </header>
 
 <main id="main">
@@ -48,27 +45,21 @@
     </div>
   </div>
 
-  <aside class="ar-toc" aria-label="Contents">
-    <h3>Contents</h3>
-    <ol>
-      <li><a href="#overview">Overview</a></li>
-      <li><a href="#abstract">Abstract</a></li>
-      <li><a href="#citation">Citation</a></li>
-    </ol>
-  </aside>
+  <!-- Contents: built by assets/js/site.js from the headings (data-toc holds the short label). -->
+  <aside class="ar-toc" aria-label="Contents"></aside>
 
   <div class="ar-main prose">
-    <figure id="overview">
+    <figure id="overview" data-toc="Overview" data-toc-level="1">
       <div class="fig"><img src="../assets/img/pubs/groupmixformer.png" alt="GroupMixFormer compared with other backbones on classification, detection and segmentation" loading="lazy" decoding="async" data-zoom></div>
       <figcaption>GroupMixFormer against other backbones, plotted over model parameters: (a) ImageNet classification, (b) COCO detection with Mask R-CNN and (c) ADE20K segmentation with UperNet.</figcaption>
     </figure>
 
-    <h2 id="abstract">Abstract</h2>
+    <h2 id="abstract" data-toc="Abstract">Abstract</h2>
     <p>Vision Transformers (ViTs) have been shown to enhance visual recognition through modeling long-range dependencies with multi-head self-attention (MHSA), which is typically formulated as Query-Key-Value computation. However, the attention map generated from the Query and Key captures only token-to-token correlations at one single granularity. In this paper, we argue that self-attention should have a more comprehensive mechanism to capture correlations among tokens and groups (i.e., multiple adjacent tokens) for higher representational capacity.</p>
     <p>Thereby, we propose Group-Mix Attention (GMA) as an advanced replacement for traditional self-attention, which can simultaneously capture token-to-token, token-to-group, and group-to-group correlations with various group sizes. To this end, GMA splits the Query, Key, and Value into segments uniformly and performs different group aggregations to generate group proxies. The attention map is computed based on the mixtures of tokens and group proxies and used to re-combine the tokens and groups in Value.</p>
     <p>Based on GMA, we introduce a powerful backbone, namely GroupMixFormer, which achieves state-of-the-art performance in image classification, object detection, and semantic segmentation with fewer parameters than existing models. For instance, GroupMixFormer-L (with 70.3M parameters and 384<sup>2</sup> input) attains 86.2% Top-1 accuracy on ImageNet-1K without external data, while GroupMixFormer-B (with 45.8M parameters) attains 51.2% mIoU on ADE20K.</p>
 
-    <h2 id="citation">Citation</h2>
+    <h2 id="citation" data-toc="Citation">Citation</h2>
     <div class="bibtex">
       <button type="button" class="chip-link" data-copy="bibtex">Copy</button>
       <pre id="bibtex">@article{ge2023advancing,
@@ -84,14 +75,12 @@
 
 <footer class="foot">
   <div class="foot-inner">
-    <div>
-      <div class="foot-brand">Chongjian GE</div>
-      <div class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></div>
-    </div>
-    <div class="foot-meta">© 2026</div>
+    <div class="foot-id"><span class="mark" data-mark="sprout" data-mark-still aria-hidden="true"></span><span class="foot-brand">Chongjian GE</span><span class="foot-mail"><a href="mailto:gechongjian.us@gmail.com">gechongjian.us@gmail.com</a></span></div>
+    <div class="foot-meta"><span>© 2026</span></div>
   </div>
 </footer>
 
+<script src="../assets/js/mark.js"></script>
 <script src="../assets/js/site.js"></script>
 </body>
 </html>
